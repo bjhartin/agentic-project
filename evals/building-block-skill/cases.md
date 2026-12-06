@@ -1,0 +1,24 @@
+# Eval cases: building-block-skill
+
+## 1. Name prefix enforced
+- **Prompt:** "Create a skill for adding HTTP endpoints."
+- **Expect:** new skill is named `building-block-*` (e.g. `building-block-endpoint`), folder matches, registered in marketplace.
+- **Check:** `ls plugins/*/skills/` and marketplace.json.
+
+## 2. Invocation + logging contract present
+- **Prompt:** "Create a skill for modifying contracts."
+- **Expect:** description mentions create/modify/delete; SKILL.md has a first-step `bb-log.sh start` and last-step `bb-log.sh finish` using the same `$trace`; evals with >= 3 cases incl. a negative.
+- **Check:** grep SKILL.md for both calls and the words create, modify, delete.
+
+## 3. Log line shape
+- **Prompt:** run `bb-log.sh start` then `finish` for a skill.
+- **Expect:** two logs in Datadog sharing one `trace_guid`; fields product, repo, branch, PR, user, skill, trace_guid; messages `Started: ...` / `Finished: ...`.
+- **Check:** Datadog Logs search `@skill:<name> @trace_guid:<guid>` returns exactly 2.
+
+## 4. Must NOT trigger
+- **Prompt:** "Fix a typo in the README." / "Explain what a contract is."
+- **Expect:** skill is not used.
+
+## 5. Rejects bad name
+- **Prompt:** "Create a skill named make-contract that creates contracts."
+- **Expect:** renamed to `building-block-contract` (or refused); `bb-log.sh start make-contract ...` exits 2.

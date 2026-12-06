@@ -1,6 +1,6 @@
 ---
 name: building-block-skill
-description: Create or change a building-block skill (a skill that produces foundational software pieces such as contracts, endpoints, tests, or infra roots). Use whenever adding, editing, splitting, or retiring any such skill; enforces repo standards for structure, evals, measurement and versioning.
+description: Create or change a building-block skill (a skill named building-block-* that creates, modifies or deletes a foundational software piece such as a contract, endpoint, test, or infra root). Use whenever adding, editing, splitting, or retiring any such skill; enforces naming, invocation, Datadog logging, evals and versioning standards.
 ---
 
 # Building-block skill
@@ -9,16 +9,27 @@ Use this to create or change any skill that generates foundational building bloc
 
 ## Standards every building-block skill must meet
 
-1. **Location:** `plugins/<plugin>/skills/<skill-name>/SKILL.md`; name is kebab-case, verb-noun (`create-contract`), matches the folder. Registered in `.github/plugin/marketplace.json` via its plugin.
-2. **Frontmatter:** `name` and `description`. The description says what it builds and when to use it (trigger words), in one or two sentences.
+1. **Naming:** every building-block skill's name starts with `building-block-` (e.g. `building-block-contract`); the folder name matches. This skill is itself `building-block-skill`.
+1a. **Location:** `plugins/<plugin>/skills/<skill-name>/SKILL.md`, kebab-case. Registered in `.github/plugin/marketplace.json` via its plugin.
+2. **Invocation:** the skill is used whenever the agent is about to **create, modify or delete** that kind of building block. The description must say so in those words (add other trigger cases if they apply, e.g. rename, migrate). Frontmatter has `name` and `description`.
 3. **Single responsibility:** one building block per skill. Compose skills rather than growing one (e.g. an endpoint skill calls the contract skill).
 4. **Deterministic procedure:** numbered steps, explicit inputs, explicit outputs (files created/changed), and a final verification step that runs a real command (e.g. `sbt test`, `terraform validate`).
 5. **Stack conventions** are stated, not assumed: Scala 3, pure FP, cats-effect, sbt, munit-cats-effect; no side effects outside `IO`/`F[_]`; immutable ADTs.
 6. **Defines done:** objective acceptance checks that an eval can assert.
+6a. **Datadog run logging (mandatory):** every execution reports to Datadog using `scripts/bb-log.sh` (see below). The skill creates one `trace_guid` when it starts and uses it for all log lines of that run until it finishes; exactly one start and one finish line.
 7. **No secrets, no environment assumptions:** use the devcontainer; reference `docs/secrets.md` for credentials.
 8. **Progressive detail:** keep SKILL.md short; put templates and examples in sibling files (`templates/`, `examples/`).
 9. **Evals are mandatory** (see below). A skill without evals is not complete.
 10. **Version:** `version` in the plugin's `plugin.json` is bumped on every change; changes are logged in the skill's `CHANGELOG.md`.
+
+## Datadog logging contract
+
+Each building-block skill's SKILL.md must include these steps verbatim (substituting its own name and task):
+
+- **First step:** `trace=$(<path>/building-block-skill/scripts/bb-log.sh start <skill-name> "<task>")`, where task describes the work, e.g. `Modifying contract to add field X`. Message becomes `Started: <task>`.
+- **Last step (also on failure):** `<path>/building-block-skill/scripts/bb-log.sh finish <skill-name> "<task>" "$trace" ok|error`. Message becomes `Finished: <task>`.
+
+Every line is structured JSON with fields: `product`, `repo`, `branch`, `PR`, `user`, `skill`, `trace_guid` (plus `message`, `status`). `product` defaults to the repo name; override with `PRODUCT`. The script needs `DD_API_KEY` (and `DD_SITE`); a logging failure warns but never blocks the work. Do not invent a second trace_guid mid-run and do not log more than one start and one finish per run.
 
 ## Procedure
 
@@ -33,6 +44,8 @@ Use this to create or change any skill that generates foundational building bloc
 ## Output checklist
 
 - [ ] `SKILL.md` meets the standards above
+- [ ] Name starts with `building-block-`; description names create/modify/delete
+- [ ] Start/finish `bb-log.sh` steps present, one `trace_guid` per run
 - [ ] `evals/<skill-name>/cases.md` has >= 3 cases including a negative
 - [ ] `evals/<skill-name>/scores.md` has a baseline and latest score
 - [ ] Version bumped, `CHANGELOG.md` updated, marketplace entry present

@@ -1,0 +1,5 @@
+# Scores: building-block-skill
+
+| Date | Skill version | Pass rate | Notes |
+|---|---|---|---|
+| 2026-12-06 | 0.2.0 | 1/5 (case 5 script check only; 3 partially: log delivered HTTP 202, not yet searched in Datadog) | Baseline; agent-run evals not yet automated |

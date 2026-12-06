@@ -17,4 +17,5 @@ Always seek the fastest feedback loop. Strategies:
 ## Skills
 
 - Some skills are **building-block skills**: they create foundational software building blocks (contracts, tests, endpoints, etc.).
+- Building-block skills are named `building-block-*`, are invoked when the agent will create, modify or delete that kind of block, and log start/finish to Datadog with a per-run `trace_guid`.
 - Every building-block skill must be created or changed using the `building-block-skill` skill, which enforces the standards (structure, evals, measurement, versioning).
