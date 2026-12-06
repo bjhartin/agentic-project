@@ -19,3 +19,4 @@ secrets/
 *.tfvars
 !*.tfvars.example
 crash.log
+.bashunit/

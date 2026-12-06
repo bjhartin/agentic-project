@@ -2,11 +2,6 @@
 # Search Datadog logs. Usage: scripts/dd-search.sh '<query>' [from=now-1h]
 curl -s -m 20 -X POST "https://api.${DD_SITE:-datadoghq.com}/api/v2/logs/events/search" \
   -H "Content-Type: application/json" -H "DD-API-KEY: $DD_API_KEY" -H "DD-APPLICATION-KEY: $DD_APP_KEY" \
-  -d "{\"filter\":{\"query\":\"$1\",\"from\":\"${2:-now-1h}\"},\"sort\":\"timestamp\",\"page\":{\"limit\":50}}" |
-python3 -c "
-import sys,json
-d=json.load(sys.stdin)
-if d.get('errors'): sys.exit(str(d['errors']))
-for x in d['data']:
-    a=x['attributes']; t=a['attributes']
-    print(a['timestamp'][11:19], t.get('status'), a['message'][:70], '|', t.get('trace_guid'), t.get('skill'), t.get('branch'), t.get('user'))"
+  -d "$(jq -nc --arg q "$1" --arg from "${2:-now-1h}" '{filter: {query: $q, from: $from}, sort: "timestamp", page: {limit: 50}}')" |
+jq -r 'if .errors then "\(.errors)" | halt_error(1) else .data[] | .attributes as $a | $a.attributes as $t
+  | "\($a.timestamp[11:19]) \($t.status) \($a.message[:70]) | \($t.trace_guid) \($t.skill) \($t.branch) \($t.user)" end'

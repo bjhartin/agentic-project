@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Already inside the container (secrets and BB_USER are already in the environment): just run the command.
+if [ -f /.dockerenv ]; then exec "${@:-copilot}"; fi
+
 if [ -f .env ]; then
   set -a; . ./.env; set +a
 fi

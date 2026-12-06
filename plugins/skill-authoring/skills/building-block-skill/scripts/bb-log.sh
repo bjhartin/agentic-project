@@ -27,17 +27,10 @@ pr=$(gh pr view --json number -q .number 2>/dev/null || echo none)
 user=${BB_USER:-$(git config user.name 2>/dev/null || echo "${USER:-unknown}")}
 product=${PRODUCT:-$repo}
 
-payload=$(python3 - "$verb" "$task" "$product" "$repo" "$branch" "$pr" "$user" "$skill" "$trace" "$status" <<'PY'
-import json, sys
-verb, task, product, repo, branch, pr, user, skill, trace, status = sys.argv[1:]
-print(json.dumps([{
-    "ddsource": "building-block-skill", "service": "building-block-skills",
-    "message": f"{verb}: {task}", "status": status,
-    "product": product, "repo": repo, "branch": branch, "PR": pr,
-    "user": user, "skill": skill, "trace_guid": trace,
-}]))
-PY
-)
+payload=$(jq -nc --arg verb "$verb" --arg task "$task" --arg product "$product" --arg repo "$repo" \
+  --arg branch "$branch" --arg pr "$pr" --arg user "$user" --arg skill "$skill" --arg trace "$trace" --arg status "$status" \
+  '[{ddsource: "building-block-skill", service: "building-block-skills", message: "\($verb): \($task)", status: $status,
+     product: $product, repo: $repo, branch: $branch, PR: $pr, user: $user, skill: $skill, trace_guid: $trace}]')
 
 if [ -n "${DD_API_KEY:-}" ]; then
   code=$(curl -s -m 15 ${CURL_CACERT:+--cacert "$CURL_CACERT"} -o /dev/null -w '%{http_code}' -X POST \

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+- Template `checks.sh` accepts target args (or CHECK_TARGETS). `scripts/dev.sh` runs the command directly when already in the container.
+- `bb-log.sh` and `scripts/dd-search.sh` use `jq` instead of Python (the container has no Python, and we minimize languages).
+- `checks.sh` is now a bashunit test file (`test_*` functions, colored output); it may call other scripts/tools but stays the single entry point. bashunit 0.53.0 added to the devcontainer. `verify-skill.sh` requires bashunit and `test_*` functions. Meta checks print one line per skill.
+
+## 0.4.0
+- Explicit procedure for modifying an existing skill: baseline, ask about check/eval for the new requirement, requirement->check->eval trace in the changelog, retrofit flagged skills.
+- New skills: ask the user which checks to enforce (with suggestions) before writing `checks.sh`. `verify-skill.sh` now checks logging order/trace reuse, checks.sh presence/non-emptiness/integration.
+- Every building-block skill must have one `checks.sh` in its folder (template in `templates/checks.sh`), run in the agentic loop before the finish log. Added `scripts/verify-skill.sh` to verify skill structure.
+
 ## 0.3.0
 - bb-log.sh enforces one start/finish per trace (duplicate or unknown finish rejected); `user` comes from `BB_USER` (human) instead of the container user. Found by running building-block-openapi-contract eval 1.
 

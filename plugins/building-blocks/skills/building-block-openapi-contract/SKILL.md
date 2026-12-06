@@ -11,5 +11,6 @@ Let `BB=plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` a
 
 1. **Start log:** `trace=$($BB start $SKILL "<Creating|Modifying|Deleting> contract <service>: <change>")`. Use this one `$trace` for the whole run.
 2. Make the requested change to the contract.
-3. **Finish log** (also on failure): `$BB finish $SKILL "<same task text>" "$trace" ok|error`.
-4. Report what changed and the `trace_guid`.
+3. Run `plugins/building-blocks/skills/building-block-openapi-contract/checks.sh <changed files>`. On any failure, fix the contract (including pre-existing operations the checks flag) and re-run until it passes. Do not log a finish while still iterating.
+4. **Finish log, exactly once, after step 3 ends** (a second finish is refused): `$BB finish $SKILL "<same task text>" "$trace" ok` if checks pass, or `error` only if you give up and report the failing checks.
+5. Report what changed and the `trace_guid`.
