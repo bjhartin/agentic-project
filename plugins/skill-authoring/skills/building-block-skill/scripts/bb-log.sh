@@ -40,9 +40,10 @@ user=${BB_USER:-$(git config user.name 2>/dev/null || echo "${USER:-unknown}")}
 product=${PRODUCT:-$repo}
 
 payload=$(jq -nc --arg verb "$verb" --arg task "$task" --arg product "$product" --arg repo "$repo" \
-  --arg branch "$branch" --arg pr "$pr" --arg user "$user" --arg skill "$skill" --arg trace "$trace" --arg status "$status" --arg extra "$extra" --arg attempt "$attempt" \
+  --arg branch "$branch" --arg pr "$pr" --arg user "$user" --arg skill "$skill" --arg trace "$trace" --arg status "$status" --arg extra "$extra" --arg attempt "$attempt" --arg session "${BB_SESSION:-}" \
   '[{ddsource: "building-block-skill", service: "building-block-skills", message: "\($verb): \($task)", status: $status,
      product: $product, repo: $repo, branch: $branch, PR: $pr, user: $user, skill: $skill, trace_guid: $trace}
+     + (if $session != "" then {session: $session} else {} end)
      + (if $attempt != "" then {attempt: ($attempt|tonumber)} else {} end)
      + (if $extra != "" then {failing_checks: $extra} else {} end)]')
 
