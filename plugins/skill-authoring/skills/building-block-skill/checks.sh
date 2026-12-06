@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks for building-block-skill itself (bashunit; colored output): every building-block-* skill meets the standards.
-# Run: ./checks.sh <trace_guid|none> [target ...]   (args or CHECK_TARGETS="skill-dir ..." scope; default: all building-block-* skill folders)
+# Run: ./checks.sh <trace_guid> [target ...]   (args or CHECK_TARGETS="skill-dir ..." scope; default: all building-block-* skill folders)
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 V=plugins/skill-authoring/skills/building-block-skill/scripts/verify-skill.sh
@@ -35,7 +35,6 @@ function test_checks_require_a_trace_and_log_failures() {
   local g; g=$($B start building-block-openapi-contract "t" 2>/dev/null)
   $C "$g" "$t/bad.yaml" >/dev/null 2>&1; assert_equals 1 "$?" "a failing contract fails checks.sh"
   assert_equals 1 "$(cat "$t/bb-$g.attempts")" "the failed run logged verification-failed"
-  $C none "$t/bad.yaml" >/dev/null 2>&1; assert_equals 1 "$(cat "$t/bb-$g.attempts")" "none logs nothing"
   unset BB_STATE_DIR DD_API_KEY; rm -rf "$t"
 }
 

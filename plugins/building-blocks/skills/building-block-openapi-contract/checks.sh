@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Quality gate for building-block-openapi-contract (bashunit; colored output). Tools: redocly, yq, jq.
-# Run: ./checks.sh <trace_guid|none> [target ...]   (args or CHECK_TARGETS="file ..." scope; default: contracts/openapi/*.y*ml)
+# Run: ./checks.sh <trace_guid> [target ...]   (args or CHECK_TARGETS="file ..." scope; default: contracts/openapi/*.y*ml)
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 read -r -a targets <<< "${CHECK_TARGETS:-}"
