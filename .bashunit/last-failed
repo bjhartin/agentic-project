@@ -1,4 +1,0 @@
-.tmp-checks.sh:test_bad
-plugins/building-blocks/skills/building-block-openapi-contract/checks.sh:test_operations_have_descriptions
-plugins/building-blocks/skills/building-block-openapi-contract/checks.sh:test_operations_request_endpoint_version_header
-plugins/building-blocks/skills/building-block-openapi-contract/checks.sh:test_responses_return_endpoint_version_header
