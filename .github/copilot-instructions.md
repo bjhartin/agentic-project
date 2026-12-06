@@ -13,3 +13,8 @@ Always seek the fastest feedback loop. Strategies:
 - The host is NixOS; all configuration is managed there. Prefer devcontainers to minimize host changes. For host config changes, collaborate with the session in the nixos space.
 - When running shell commands, especially development work in the dev container (builds, tests, etc.), use a sibling Herdr pane and `tee` (e.g. `cmd 2>&1 | tee /tmp/x.log`) so the user and the agent can both follow progress. Pipe to a file, `grep`, etc. as needed, but never swallow the live output (no bare `| tail`). Match on real output (e.g. an `echo DONE_$?` marker with `^` anchoring), not the echoed command line.
 - Never commit secrets; see `docs/secrets.md`.
+
+## Skills
+
+- Some skills are **building-block skills**: they create foundational software building blocks (contracts, tests, endpoints, etc.).
+- Every building-block skill must be created or changed using the `building-block-skill` skill, which enforces the standards (structure, evals, measurement, versioning).

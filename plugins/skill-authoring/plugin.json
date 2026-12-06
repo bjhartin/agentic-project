@@ -1,0 +1,6 @@
+{
+  "name": "skill-authoring",
+  "description": "Meta-skills for creating and improving measured building-block skills",
+  "version": "0.1.0",
+  "skills": "skills/"
+}
