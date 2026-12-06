@@ -1,9 +1,9 @@
 # Existing repo: adopt with `terraform import github_repository.this agentic-project`.
-# Values mirror current settings, plus delete_branch_on_merge. Rulesets (branch protection)
-# are not managed yet: the GitHub API requires Pro for private repos.
+# Public so Pages is free; history scanned for secrets before the switch. Rulesets (branch protection)
+# can now be added (public repos support them).
 resource "github_repository" "this" {
   name               = var.repository
-  visibility         = "private"
+  visibility         = "public"
   has_issues         = true
   has_projects       = true
   has_wiki           = false
