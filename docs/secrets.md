@@ -8,7 +8,7 @@
 
 ## Workflow
 
-`scripts/dev.sh` creates the container and runs Copilot in it (or any command: `scripts/dev.sh sbt test`). Secrets, git identity and Datadog/OTel settings are container env set at creation (`.devcontainer/devcontainer.json`, from the host env plus `.env`), so any shell or Copilot started in the container has them; after changing `.env` run `scripts/dev.sh --recreate` (this stops anything running in the container).
+`scripts/dev.sh` creates the container and runs Copilot in it (or any command: `scripts/dev.sh sbt test`). Secrets live only in the gitignored `.env`; they are not in container env. Scripts (`bb-log.sh`, `dd-search.sh`, `bb-report.sh`) read `.env` on every call, so edits apply immediately. The `copilot` wrapper (`scripts/bin/copilot`, first on PATH) reads `.env` and sets the OTel env when Copilot starts, so after editing `.env` just restart Copilot; the container is never restarted. Git identity is set in the container's global git config by `dev.sh` from the host. Use `scripts/dev.sh --recreate` only when `.devcontainer/devcontainer.json` changes.
 It loads an optional gitignored `.env` (copy `.env.example`), adds `GH_TOKEN` from `gh auth token`, and
 sets everything as container env. The store is pluggable: anything that can populate the host
 environment works (sops-nix/agenix via the nixos session, `op run`, `pass`). Until a store is chosen, use `.env`.

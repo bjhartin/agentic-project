@@ -5,24 +5,10 @@
   },
   "containerEnv": {
     "AWS_PROFILE": "${localEnv:AWS_PROFILE}",
-    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}",
-    "DD_SITE": "${localEnv:DD_SITE:datadoghq.com}",
-    "DD_API_KEY": "${localEnv:DD_API_KEY}",
-    "DD_APP_KEY": "${localEnv:DD_APP_KEY}",
-    "GH_TOKEN": "${localEnv:GH_TOKEN}",
-    "BB_USER": "${localEnv:BB_USER}",
-    "GIT_AUTHOR_NAME": "${localEnv:GIT_AUTHOR_NAME}",
-    "GIT_COMMITTER_NAME": "${localEnv:GIT_AUTHOR_NAME}",
-    "GIT_AUTHOR_EMAIL": "${localEnv:GIT_AUTHOR_EMAIL}",
-    "GIT_COMMITTER_EMAIL": "${localEnv:GIT_AUTHOR_EMAIL}",
-    "COPILOT_OTEL_ENABLED": "true",
-    "OTEL_SERVICE_NAME": "copilot-cli",
-    "OTEL_RESOURCE_ATTRIBUTES": "bb.user=${localEnv:BB_USER},bb.repo=agentic-project,deployment.environment=dev",
-    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
-    "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT": "https://otlp.${localEnv:DD_SITE:datadoghq.com}/v1/traces",
-    "OTEL_EXPORTER_OTLP_TRACES_HEADERS": "dd-api-key=${localEnv:DD_API_KEY},dd-otel-span-mapping={span_name_as_resource_name: true},compute_stats=true",
-    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "https://otlp.${localEnv:DD_SITE:datadoghq.com}/v1/metrics",
-    "OTEL_EXPORTER_OTLP_METRICS_HEADERS": "dd-api-key=${localEnv:DD_API_KEY}"
+    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}"
+  },
+  "remoteEnv": {
+    "PATH": "${containerWorkspaceFolder}/scripts/bin:${containerEnv:PATH}"
   },
   "mounts": [
     "source=${localEnv:HOME}/.aws,target=/root/.aws,type=bind,readonly"

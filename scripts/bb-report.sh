@@ -6,6 +6,7 @@
 #   pr           <PR>     total time, runs and loops for a PR        "how much time did copilot spend on PR X?"
 #   runs         [skill] [PR]  one row per trace_guid: duration and loops   "loops per task"
 # Needs DD_API_KEY and DD_APP_KEY. Only finished/failed lines count; `failed` runs are included.
+env_file="$(git rev-parse --show-toplevel 2>/dev/null)/.env"; if [ -f "$env_file" ]; then set -a; . "$env_file"; set +a; fi
 set -euo pipefail
 report=${1:?report: skill-time|skill-loops|pr|runs}; arg=${2:-}; from=${3:-now-7d}
 site=${DD_SITE:-datadoghq.com}
