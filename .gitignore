@@ -13,3 +13,9 @@ project/project/
 *.key
 .aws/
 secrets/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log

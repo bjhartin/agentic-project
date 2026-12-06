@@ -24,3 +24,6 @@ RUN curl -fsSL "https://github.com/coursier/coursier/releases/latest/download/cs
       | gzip -d > /tmp/cs && chmod +x /tmp/cs \
     && /tmp/cs setup --yes --apps sbt,scalafmt,metals && rm /tmp/cs
 ENV PATH="${PATH}:/root/.local/share/coursier/bin"
+
+RUN curl -fsSL https://releases.hashicorp.com/terraform/1.10.5/terraform_1.10.5_linux_amd64.zip -o /tmp/tf.zip \
+    && unzip -q /tmp/tf.zip -d /usr/local/bin terraform && rm /tmp/tf.zip
