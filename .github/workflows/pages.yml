@@ -1,0 +1,49 @@
+name: Publish contract docs
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Render each OpenAPI contract to static HTML
+        run: |
+          mkdir -p site
+          for f in contracts/openapi/*.yaml; do
+            n=$(basename "$f" .yaml)
+            npx --yes @redocly/cli@2 build-docs "$f" --output "site/$n.html"
+          done
+          {
+            echo '<!doctype html><title>Contracts</title><h1>API contracts</h1><ul>'
+            for h in site/*.html; do b=$(basename "$h"); [ "$b" = index.html ] || echo "<li><a href=\"$b\">${b%.html}</a></li>"; done
+            echo '</ul>'
+          } > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
