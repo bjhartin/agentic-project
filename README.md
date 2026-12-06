@@ -16,3 +16,21 @@ devcontainer up --workspace-folder .
 GH_TOKEN=$(gh auth token) devcontainer exec --workspace-folder . copilot   # Copilot inside the container
 devcontainer exec --workspace-folder . sbt test
 ```
+
+## API contracts
+
+OpenAPI contracts live in `contracts/openapi/`. A workflow renders them to HTML and publishes them on every merge to `main`; nothing generated is committed.
+
+- Published docs: https://bjhartin.github.io/agentic-project/
+- Orders service: https://bjhartin.github.io/agentic-project/orders.html
+- Contracts are authored and checked by the `building-block-openapi-contract` skill.
+
+## AI metrics
+
+Skill runs log time and loops to Datadog (`scripts/bb-log.sh`), and Copilot CLI sends OpenTelemetry traces (tokens, tools, cost).
+
+- Dashboard (pick a PR, last 7 days): https://app.datadoghq.com/dashboard/x2z-35w-8hq/copilot-building-block-skills?from_ts=1795991637000&to_ts=1796596437000&live=true
+- Skill logs (last 7 days): https://app.datadoghq.com/logs?query=%40skill%3Abuilding-block-%2A&from_ts=1795991637000&to_ts=1796596437000&live=true
+- Copilot traces (set the time range to 7d; the link defaults to 15 minutes): https://app.datadoghq.com/apm/traces?query=service%3Acopilot-cli
+- Metrics `bb.skill.*` and the dashboard are defined in `infra/datadog/`.
+- Command-line rollups: `scripts/bb-report.sh` (skill percentiles, per-PR time).
