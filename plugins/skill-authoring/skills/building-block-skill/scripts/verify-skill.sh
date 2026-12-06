@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Verify a building-block skill folder meets the repo standards. Usage: verify-skill.sh <skill-dir>
+# Areas: structure, logging, checks.sh presence/non-emptiness, checks.sh integration.
+set -u
+dir=${1:?skill dir}; name=$(basename "$dir"); skill="$dir/SKILL.md"; checks="$dir/checks.sh"; fail=0
+ok()  { echo "PASS $1"; }
+bad() { echo "FAIL $1"; fail=1; }
+line_of() { grep -nE "$1" "$skill" 2>/dev/null | head -1 | cut -d: -f1; }
+
+# structure
+case "$name" in building-block-*) ok "name prefix";; *) bad "name must start with building-block-";; esac
+[ -s "$skill" ] && ok "SKILL.md exists and is non-empty" || bad "SKILL.md missing or empty"
+grep -q "^name: $name\$" "$skill" 2>/dev/null && ok "frontmatter name matches folder" || bad "frontmatter name must equal folder name"
+grep -qi create "$skill" 2>/dev/null && grep -qi modify "$skill" && grep -qi delete "$skill" && ok "create/modify/delete trigger" || bad "SKILL.md must mention create, modify and delete"
+[ -s "$dir/CHANGELOG.md" ] && ok "CHANGELOG.md non-empty" || bad "CHANGELOG.md missing or empty"
+[ -s "evals/$name/cases.md" ] && ok "evals cases non-empty" || bad "evals/$name/cases.md missing or empty"
+
+# logging
+start=$(line_of 'bb-log.sh start|\$BB start'); finish=$(line_of 'bb-log.sh finish|\$BB finish')
+[ -n "$start" ] && ok "start log step" || bad "missing bb-log start step"
+[ -n "$finish" ] && ok "finish log step" || bad "missing bb-log finish step"
+[ -n "$start" ] && [ -n "$finish" ] && [ "$start" -lt "$finish" ] && ok "start precedes finish" || bad "start log must come before finish log"
+grep -qE '\$trace|"\$trace"' "$skill" 2>/dev/null && ok "trace_guid carried to finish" || bad "finish must reuse the \$trace from start"
+grep -qE '(finish|\$BB finish).*(ok|error)' "$skill" 2>/dev/null && ok "finish reports ok|error" || bad "finish must pass ok|error"
+
+# checks.sh presence and non-emptiness
+[ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"
+[ -s "$checks" ] && ok "checks.sh non-empty" || bad "checks.sh empty"
+[ -x "$checks" ] && ok "checks.sh executable" || bad "checks.sh not executable"
+n=$(grep -cE "^(function +)?test_[A-Za-z0-9_]+\(\)|^for .*test_|eval \"function test_" "$checks" 2>/dev/null || echo 0)
+[ "${n:-0}" -ge 1 ] && ok "checks.sh defines $n test_* function(s)" || bad "checks.sh defines no test_* function (commented-out examples do not count)"
+grep -q 'bashunit' "$checks" 2>/dev/null && ok "checks.sh uses bashunit" || bad "checks.sh must use bashunit (colored, consistent output)"
+# every test_ function must have a non-empty body
+empty=$(awk '/^(function +)?test_[A-Za-z0-9_]+\(\) *\{ *\}/{print $1}' "$checks" 2>/dev/null)
+[ -z "$empty" ] && ok "no empty test bodies" || bad "empty test bodies: $empty"
+
+# checks.sh integration
+cl=$(line_of 'checks\.sh')
+[ -n "$cl" ] && ok "SKILL.md references checks.sh" || bad "SKILL.md must run checks.sh"
+[ -n "$cl" ] && [ -n "$finish" ] && [ "$cl" -lt "$finish" ] && ok "checks.sh runs before finish log" || bad "checks.sh must run before the finish log"
+grep -qiE 'until it passes|re-run|rerun' "$skill" 2>/dev/null && ok "loop: fix and re-run until pass" || bad "SKILL.md must say to fix failures and re-run checks.sh until it passes"
+extra=$(find "$dir" -maxdepth 2 -name '*checks*' ! -name checks.sh ! -path '*/templates/*' 2>/dev/null)
+[ -z "$extra" ] && ok "single checks entry point" || bad "extra checks entry scripts found (only checks.sh is the entry point): $extra"
+exit $fail

@@ -1,0 +1,5 @@
+# Structural OpenAPI validation only; style rules live in checks.sh.
+extends:
+  - minimal
+rules:
+  security-defined: off
