@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Start the devcontainer with secrets injected from the host, then run a command in it.
+# Usage: scripts/dev.sh [cmd...]   (default: copilot)
+# Secrets come from the host environment and an optional gitignored .env; they are never baked into the image.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ -f .env ]; then
+  set -a; . ./.env; set +a
+fi
+export GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"
+mkdir -p "$HOME/.aws"
+
+if [ -n "${AWS_PROFILE:-}" ]; then
+  echo "AWS profile '$AWS_PROFILE': if calls fail, run 'aws sso login --profile $AWS_PROFILE' (in the container)." >&2
+fi
+for v in DD_API_KEY DD_APP_KEY; do
+  [ -n "${!v:-}" ] || echo "note: $v is not set (Datadog unavailable)" >&2
+done
+
+devcontainer up --workspace-folder . >/dev/null
+exec devcontainer exec --workspace-folder . "${@:-copilot}"
