@@ -9,11 +9,6 @@
   },
   "plugins": [
     {
-      "name": "scala-fp-foundations",
-      "source": "./plugins/scala-fp-foundations",
-      "description": "Foundational building-block skills (contracts, endpoints) for Scala 3 + cats-effect"
-    },
-    {
       "name": "skill-authoring",
       "source": "./plugins/skill-authoring",
       "description": "Meta-skills for creating and improving measured building-block skills"

@@ -1,6 +1,0 @@
-{
-  "name": "scala-fp-foundations",
-  "description": "Foundational building-block skills (contracts, endpoints) for Scala 3 + cats-effect",
-  "version": "0.1.0",
-  "skills": "skills/"
-}
