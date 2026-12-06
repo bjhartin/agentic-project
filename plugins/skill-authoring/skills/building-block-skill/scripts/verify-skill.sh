@@ -21,7 +21,8 @@ start=$(line_of 'bb-log.sh start|\$BB start'); finish=$(line_of 'bb-log.sh finis
 [ -n "$finish" ] && ok "finish log step" || bad "missing bb-log finish step"
 [ -n "$start" ] && [ -n "$finish" ] && [ "$start" -lt "$finish" ] && ok "start precedes finish" || bad "start log must come before finish log"
 grep -qE '\$trace|"\$trace"' "$skill" 2>/dev/null && ok "trace_guid carried to finish" || bad "finish must reuse the \$trace from start"
-grep -qE '(finish|\$BB finish).*(ok|error)' "$skill" 2>/dev/null && ok "finish reports ok|error" || bad "finish must pass ok|error"
+grep -qE '(finish|\$BB finish).*finished' "$skill" 2>/dev/null && grep -qE '(finish|\$BB finish).*failed' "$skill" && ok "finish reports finished|failed" || bad "finish must pass finished|failed"
+grep -qE 'verification-failed' "$skill" 2>/dev/null && ok "logs verification-failed per failed checks run" || bad "SKILL.md must log bb-log.sh verification-failed after each failed checks.sh run"
 
 # checks.sh presence and non-emptiness
 [ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"

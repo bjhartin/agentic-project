@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+- Logs `verification-failed` after each failed checks.sh run; finish status is `finished`/`failed`.
+
 ## 0.3.0
 - Eval run ("add a PUT") found the finish was logged as `error` mid-loop, which blocked the later `ok`. SKILL.md now says: log finish exactly once, after the checks loop ends. checks.sh accepts target args. Re-run: checks pass, one start + one ok finish.
 - Requirements enforced by checks.sh (redocly, yq/jq):

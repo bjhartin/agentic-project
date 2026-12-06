@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- Log statuses are now `started`, `verification-failed`, `finished`, `failed` (was `ok`/`error`). New `bb-log.sh verification-failed` line after every failed `checks.sh` run, with `attempt` and `failing_checks`. `verify-skill.sh` requires skills to log it; meta checks cover the lifecycle.
+
 ## 0.5.0
 - Template `checks.sh` accepts target args (or CHECK_TARGETS). `scripts/dev.sh` runs the command directly when already in the container.
 - `bb-log.sh` and `scripts/dd-search.sh` use `jq` instead of Python (the container has no Python, and we minimize languages).
