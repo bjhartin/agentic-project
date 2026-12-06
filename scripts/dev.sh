@@ -17,6 +17,11 @@ fi
 for v in DD_API_KEY DD_APP_KEY; do
   [ -n "${!v:-}" ] || echo "note: $v is not set (Datadog unavailable)" >&2
 done
+if [ -n "${DD_API_KEY:-}" ]; then
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H "DD-API-KEY: $DD_API_KEY" \
+    "https://api.${DD_SITE:-datadoghq.com}/api/v1/validate" || true)
+  [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE)" >&2
+fi
 
 devcontainer up --workspace-folder . >/dev/null
 exec devcontainer exec --workspace-folder . "${@:-copilot}"
