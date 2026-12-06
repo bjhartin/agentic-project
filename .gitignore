@@ -1,0 +1,15 @@
+target/
+project/target/
+project/project/
+.bsp/
+.metals/
+.bloop/
+.idea/
+*.class
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+secrets/

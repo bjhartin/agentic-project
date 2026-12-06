@@ -1,0 +1,12 @@
+{
+  "name": "bjhartin-agentic",
+  "owner": { "name": "bjhartin" },
+  "metadata": { "description": "Self-improving, measured skills for pure-FP Scala 3 / cats-effect work", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "scala-fp-foundations",
+      "source": "./plugins/scala-fp-foundations",
+      "description": "Foundational building-block skills (contracts, endpoints) for Scala 3 + cats-effect"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "agentic-project (Scala 3 / cats-effect)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "jdkDistro": "temurin" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" }
+  },
+  "containerEnv": {
+    "AWS_PROFILE": "${localEnv:AWS_PROFILE}",
+    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}",
+    "DD_SITE": "${localEnv:DD_SITE:datadoghq.com}"
+  },
+  "remoteEnv": {
+    "GH_TOKEN": "${localEnv:GH_TOKEN}",
+    "DD_API_KEY": "${localEnv:DD_API_KEY}",
+    "DD_APP_KEY": "${localEnv:DD_APP_KEY}"
+  },
+  "mounts": [
+    "source=${localEnv:HOME}/.aws,target=/home/vscode/.aws,type=bind,readonly"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["scalameta.metals", "GitHub.copilot", "GitHub.copilot-chat", "redhat.vscode-yaml"]
+    }
+  }
+}
