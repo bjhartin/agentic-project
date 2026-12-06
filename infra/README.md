@@ -9,3 +9,7 @@ Independent Terraform roots, each with its own state, so a change only plans/app
 
 Rules: no cross-root resource references; share facts via variables, SSM parameters or `terraform_remote_state` (read-only).
 Run from a root: `terraform init && terraform plan`. CI should run only the roots whose paths changed.
+
+## infra/github
+Repo settings as code (repo options, workflow permissions, Pages). Needs `GITHUB_TOKEN` with repo admin.
+First time: `terraform init && terraform import github_repository.this agentic-project`, then `terraform plan`.
