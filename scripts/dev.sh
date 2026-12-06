@@ -13,7 +13,13 @@ if [ -f .env ]; then
 fi
 
 # Already inside the container: .env is loaded above, just run the command.
-if [ -f /.dockerenv ]; then exec "${@:-copilot}"; fi
+if [ -f /.dockerenv ]; then
+  if [ "${1:-}" = --recreate ]; then
+    echo "--recreate must be run on the host (outside the container); the container can't recreate itself." >&2
+    exit 1
+  fi
+  exec "${@:-copilot}"
+fi
 
 recreate=()
 if [ "${1:-}" = --recreate ]; then recreate=(--remove-existing-container); shift; fi
