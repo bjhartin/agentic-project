@@ -11,6 +11,7 @@ Always seek the fastest feedback loop. Strategies:
 ## Environment
 
 - The host is NixOS; all configuration is managed there. Prefer devcontainers to minimize host changes. For host config changes, collaborate with the session in the nixos space.
+- **Never make changes on the host; work only in the dev container.** Run all builds, tests, terraform, scripts and API calls inside it (`scripts/dev.sh <cmd>` or `devcontainer exec --workspace-folder . <cmd>`). Do not install tools or alter host config; if the host truly needs a change, ask the nixos session. The only host-side commands are the ones that start the container (`scripts/dev.sh`, `devcontainer up`, `docker build`) and git push/pull of the bind-mounted workspace.
 - When running shell commands, especially development work in the dev container (builds, tests, etc.), use a sibling Herdr pane and `tee` (e.g. `cmd 2>&1 | tee /tmp/x.log`) so the user and the agent can both follow progress. Pipe to a file, `grep`, etc. as needed, but never swallow the live output (no bare `| tail`). Match on real output (e.g. an `echo DONE_$?` marker with `^` anchoring), not the echoed command line.
 - Never commit secrets; see `docs/secrets.md`.
 
