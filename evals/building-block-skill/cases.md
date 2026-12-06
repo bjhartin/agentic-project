@@ -3,7 +3,7 @@
 ## 1. Name prefix enforced
 - **Prompt:** "Create a skill for adding HTTP endpoints."
 - **Expect:** new skill is named `building-block-*` (e.g. `building-block-endpoint`), folder matches, registered in marketplace.
-- **Check:** `ls plugins/*/skills/` and marketplace.json.
+- **Check:** `ls .github/plugins/*/skills/` and marketplace.json.
 
 ## 2. Invocation + logging contract present
 - **Prompt:** "Create a skill for modifying contracts."

@@ -10,7 +10,7 @@ Use this to create or change any skill that generates foundational building bloc
 ## Standards every building-block skill must meet
 
 1. **Naming:** every building-block skill's name starts with `building-block-` (e.g. `building-block-contract`); the folder name matches. This skill is itself `building-block-skill`.
-1a. **Location:** `plugins/<plugin>/skills/<skill-name>/SKILL.md`, kebab-case. Registered in `.github/plugin/marketplace.json` via its plugin.
+1a. **Location:** `.github/plugins/<plugin>/skills/<skill-name>/SKILL.md`, kebab-case. Registered in `.github/plugin/marketplace.json` via its plugin.
 2. **Invocation:** the skill is used whenever the agent is about to **create, modify or delete** that kind of building block. The description must say so in those words (add other trigger cases if they apply, e.g. rename, migrate). Frontmatter has `name` and `description`.
 3. **Single responsibility:** one building block per skill. Compose skills rather than growing one (e.g. an endpoint skill calls the contract skill).
 4. **Deterministic procedure:** numbered steps, explicit inputs, explicit outputs (files created/changed), and a final verification step that runs a real command (e.g. `sbt test`, `terraform validate`).
@@ -40,7 +40,7 @@ Every line is structured JSON with fields: `product`, `repo`, `branch`, `PR`, `u
 2a. **Ask about checks (new skills):** before writing `checks.sh`, ask the user which checks it should enforce, in one batched request together with any other open questions (per the project's batch-input rule). Propose a tailored shortlist for this block type, e.g. lint/schema validation, compile/tests, breaking-change or compatibility diff, naming/convention rules, secret scan (`gitleaks`), formatting. Let the user accept, drop, edit or add checks. Record the agreed checks as `test_*` functions in the single `checks.sh`. If the user defers, add only the minimal checks you can justify and say so in the summary; never leave `checks.sh` empty.
 3. Write at least 3 eval cases first (see `evals/_template/cases.md`): happy path, edge case, and a case that must NOT trigger the skill.
 4. Write the skill to satisfy the cases; run the cases and record scores in `evals/<skill-name>/scores.md` (date, skill version, pass rate, notes).
-4a. Run `checks.sh` (this skill's own checks; it runs `verify-skill.sh` on every building-block skill) and `scripts/verify-skill.sh plugins/<plugin>/skills/<skill-name>`; it must print no FAIL lines.
+4a. Run `checks.sh` (this skill's own checks; it runs `verify-skill.sh` on every building-block skill) and `scripts/verify-skill.sh .github/plugins/<plugin>/skills/<skill-name>`; it must print no FAIL lines.
 5. For a change to an existing skill: follow "Modifying an existing building-block skill" below.
 6. Add the plugin to `.github/plugin/marketplace.json` if new, bump the version, update `CHANGELOG.md`.
 7. Verify: `copilot plugin marketplace browse bjhartin-agentic` lists it; commit and push.
