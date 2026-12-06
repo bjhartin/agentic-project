@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+- `bb-log.sh` is now non-blocking (~7 ms/call): PR lookup and the Datadog POST run detached (`setsid`); failures go to `$BB_STATE_DIR/bb-log.errors`. New measures: `timestamp` (event time), `elapsed_ms` on verification-failed, `duration_ms` and `loops` (failed verifications) on finished/failed lines.
+- `scripts/bb-report.sh` answers: skill duration/loop percentiles (`skill-time`, `skill-loops`), time per PR (`pr <n>`), per-trace runs (`runs`). Needs DD_API_KEY and DD_APP_KEY.
+
 ## 0.6.0
 - `checks.sh` now requires a valid trace_guid, no opt-out (`checks.sh <trace_guid> [targets]`) and logs `verification-failed` itself on every failing run via shared `scripts/run-checks.sh` (failing test names in `failing_checks`; task read from the start record with `-`). Skills no longer log failures by hand, so baseline failures are captured too. `verify-skill.sh` requires SKILL.md to pass `"$trace"` and checks.sh to use the launcher.
 - `scripts/dev.sh` enables Copilot CLI OpenTelemetry to Datadog direct OTLP intake (traces: tokens, cost, tool calls, duration; service `copilot-cli`) and sets `BB_SESSION`; `bb-log.sh` adds `session`, matching the `bb.session` span attribute, to join semantic logs with traces. No Terraform needed to enable (API key only). OTLP metrics are configured but not yet seen arriving.
