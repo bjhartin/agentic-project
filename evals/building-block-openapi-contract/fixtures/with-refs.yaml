@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info: {title: T, description: d, version: 1.0.0}
+paths:
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      description: Returns the order with the given id.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/EndpointVersion"
+      responses:
+        "200":
+          description: The order
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Unique identifier of the order.
+      schema: {type: string}
+    EndpointVersion:
+      name: endpoint_version
+      in: header
+      required: true
+      description: Version of this endpoint the client is requesting, formatted major.minor.
+      schema: {type: string, enum: ["1.0"]}
+  headers:
+    EndpointVersion:
+      description: Version of this endpoint that produced the response, formatted major.minor.
+      schema: {type: string, pattern: '^[1-9][0-9]*\.[0-9]+$'}
+  responses:
+    NotFound:
+      description: Order not found
+      headers:
+        endpoint_version:
+          $ref: "#/components/headers/EndpointVersion"
+  schemas:
+    Order:
+      type: object
+      description: A customer order.
+      properties:
+        id: {type: string, description: Unique identifier of the order.}

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Quality gate for building-block-openapi-contract (bashunit; colored output). Tools: redocly, yq, jq.
+# Run: ./checks.sh <trace_guid> [target ...]   (args or CHECK_TARGETS="file ..." scope; default: contracts/openapi/*.y*ml)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
+read -r -a targets <<< "${CHECK_TARGETS:-}"
+[ ${#targets[@]} -gt 0 ] || mapfile -t targets < <(ls contracts/openapi/*.y*ml 2>/dev/null)
+
+VERSION_RE='^[1-9][0-9]*\\.[0-9]+$' # endpoint versions start at 1.0
+# $ref-aware: shared components stay shared (no need to inline). r resolves a $ref against the document root.
+PRELUDE='. as $root | def r: if type == "object" and has("$ref")
+  then (."$ref" | ltrimstr("#/") | split("/") | map(gsub("~1"; "/") | gsub("~0"; "~"))) as $p | ($root | getpath($p)) | r
+  else . end;'
+OPS='$root.paths | to_entries[] | .key as $p | .value as $item | $item | to_entries[]
+     | select(.key | test("^(get|put|post|delete|patch|head|options|trace)$"))
+     | {id: "\($p) \(.key | ascii_upcase)",
+        op: (.value | .parameters = ((($item.parameters // []) + (.parameters // [])) | map(r))
+             | .responses = ((.responses // {}) | map_values(r | .headers = ((.headers // {}) | map_values(r)))))}'
+WORK_DIR=""
+
+function set_up_before_script() {
+  WORK_DIR=$(mktemp -d)
+  local f
+  for f in "${targets[@]}"; do
+    redocly bundle "$f" -o "$WORK_DIR/$(basename "$f").json" >/dev/null 2>"$WORK_DIR/$(basename "$f").err" || true
+  done
+}
+
+function tear_down_after_script() { rm -rf "$WORK_DIR"; }
+
+# Prints "<file>: <offender>" for every line a jq filter emits against each contract (bundled, $refs intact).
+function offenders() {
+  local f j
+  for f in "${targets[@]}"; do
+    j="$WORK_DIR/$(basename "$f").json"
+    if [ ! -s "$j" ]; then echo "$f: could not bundle: $(cat "$WORK_DIR/$(basename "$f").err")"; continue; fi
+    jq -r "$PRELUDE $1" "$j" 2>&1 | sed "s|^|$f: |"
+  done
+}
+
+function test_there_are_contracts_to_check() {
+  assert_not_equals 0 "${#targets[@]}"
+}
+
+function test_contracts_validate_with_openapi_tooling() {
+  local f out errs=""
+  for f in "${targets[@]}"; do
+    out=$(redocly lint --config "$(dirname "${BASH_SOURCE[0]}")/redocly.yaml" "$f" 2>&1) || errs+="$f failed validation:
+$out
+"
+  done
+  assert_equals "" "$errs" "Contract must validate with OpenAPI tooling (redocly lint)"
+}
+
+function test_operations_have_descriptions() {
+  assert_equals "" "$(offenders "$OPS | select((.op.description // \"\") == \"\") | .id")" "Every operation needs a description"
+}
+
+function test_parameters_have_descriptions() {
+  assert_equals "" "$(offenders "$OPS | .id as \$i | .op.parameters[]? | select((.description // \"\") == \"\") | \"\\(\$i) param \\(.name)\"")" "Every parameter needs a description"
+}
+
+function test_models_have_descriptions() {
+  assert_equals "" "$(offenders '.components.schemas // {} | to_entries[] | select((.value.description // "") == "") | .key')" "Every model (component schema) needs a description"
+}
+
+function test_fields_have_descriptions() {
+  assert_equals "" "$(offenders '[.. | objects | select(has("properties")) | .properties | to_entries[]
+    | select((.value | r | .description // "") == "") | .key] | unique[]')" "Every field needs a description"
+}
+
+function test_operations_request_endpoint_version_header() {
+  assert_equals "" "$(offenders "$OPS | .id as \$i
+    | [.op.parameters[]? | select(.name == \"endpoint_version\" and .in == \"header\")] as \$h
+    | if (\$h | length) != 1 then \"\\(\$i) needs exactly one endpoint_version header parameter\"
+      else \$h[0] | (
+        if .required != true then \"\\(\$i) endpoint_version must be required\" else empty end,
+        if (.description // \"\" | length) < 20 then \"\\(\$i) endpoint_version needs a real description\" else empty end,
+        if (.schema.enum // []) == [] or ([.schema.enum[] | tostring | test(\"$VERSION_RE\") | not] | any)
+          then \"\\(\$i) endpoint_version schema needs an enum of versions >= 1.0 (like 1.0)\" else empty end) end")" "Every operation must request a well-described, required endpoint_version header (versions start at 1.0)"
+}
+
+function test_responses_return_endpoint_version_header() {
+  assert_equals "" "$(offenders "$OPS | .id as \$i | .op.responses | to_entries[] | .key as \$c
+    | .value.headers.endpoint_version as \$h
+    | if \$h == null then \"\\(\$i) \\(\$c) lacks endpoint_version response header\"
+      elif (\$h.description // \"\" | length) < 20 then \"\\(\$i) \\(\$c) endpoint_version header needs a real description\"
+      elif \$h.schema.type != \"string\" or ((\$h.schema.pattern // \"\") == \"\" and (\$h.schema.enum // []) == [])
+        then \"\\(\$i) \\(\$c) endpoint_version header schema must be a string with a pattern or enum\"
+      else empty end")" "Every response must return a well-described endpoint_version header"
+}

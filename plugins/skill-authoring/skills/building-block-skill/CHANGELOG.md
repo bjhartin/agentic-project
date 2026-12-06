@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0
+- `bb-log.sh` is now non-blocking (~7 ms/call): PR lookup and the Datadog POST run detached (`setsid`); failures go to `$BB_STATE_DIR/bb-log.errors`. New measures: `timestamp` (event time), `elapsed_ms` on verification-failed, `duration_ms` and `loops` (failed verifications) on finished/failed lines.
+- `scripts/bb-report.sh` answers: skill duration/loop percentiles (`skill-time`, `skill-loops`), time per PR (`pr <n>`), per-trace runs (`runs`). Needs DD_API_KEY and DD_APP_KEY.
+
+## 0.6.0
+- `checks.sh` now requires a valid trace_guid, no opt-out (`checks.sh <trace_guid> [targets]`) and logs `verification-failed` itself on every failing run via shared `scripts/run-checks.sh` (failing test names in `failing_checks`; task read from the start record with `-`). Skills no longer log failures by hand, so baseline failures are captured too. `verify-skill.sh` requires SKILL.md to pass `"$trace"` and checks.sh to use the launcher.
+- `scripts/dev.sh` enables Copilot CLI OpenTelemetry to Datadog direct OTLP intake (traces: tokens, cost, tool calls, duration; service `copilot-cli`) and sets `BB_SESSION`; `bb-log.sh` adds `session`, matching the `bb.session` span attribute, to join semantic logs with traces. No Terraform needed to enable (API key only). OTLP metrics are configured but not yet seen arriving.
+- Log statuses are now `started`, `verification-failed`, `finished`, `failed` (was `ok`/`error`). New `bb-log.sh verification-failed` line after every failed `checks.sh` run, with `attempt` and `failing_checks`. `verify-skill.sh` requires skills to log it; meta checks cover the lifecycle.
+
+## 0.5.0
+- Template `checks.sh` accepts target args (or CHECK_TARGETS). `scripts/dev.sh` runs the command directly when already in the container.
+- `bb-log.sh` and `scripts/dd-search.sh` use `jq` instead of Python (the container has no Python, and we minimize languages).
+- `checks.sh` is now a bashunit test file (`test_*` functions, colored output); it may call other scripts/tools but stays the single entry point. bashunit 0.53.0 added to the devcontainer. `verify-skill.sh` requires bashunit and `test_*` functions. Meta checks print one line per skill.
+
+## 0.4.0
+- Explicit procedure for modifying an existing skill: baseline, ask about check/eval for the new requirement, requirement->check->eval trace in the changelog, retrofit flagged skills.
+- New skills: ask the user which checks to enforce (with suggestions) before writing `checks.sh`. `verify-skill.sh` now checks logging order/trace reuse, checks.sh presence/non-emptiness/integration.
+- Every building-block skill must have one `checks.sh` in its folder (template in `templates/checks.sh`), run in the agentic loop before the finish log. Added `scripts/verify-skill.sh` to verify skill structure.
+
 ## 0.3.0
 - bb-log.sh enforces one start/finish per trace (duplicate or unknown finish rejected); `user` comes from `BB_USER` (human) instead of the container user. Found by running building-block-openapi-contract eval 1.
 

@@ -1,4 +1,22 @@
 # Changelog
 
+## 0.4.0
+- checks.sh takes the trace_guid and logs `verification-failed` itself on each failed run; finish status is `finished`/`failed`.
+
+## 0.3.0
+- Eval run ("add a PUT") found the finish was logged as `error` mid-loop, which blocked the later `ok`. SKILL.md now says: log finish exactly once, after the checks loop ends. checks.sh accepts target args. Re-run: checks pass, one start + one ok finish.
+- Requirements enforced by checks.sh (redocly, yq/jq):
+  - contract validates with OpenAPI tooling -> test_contracts_validate_with_openapi_tooling
+  - all operations, parameters, models and fields have descriptions -> test_operations/parameters/models/fields_have_descriptions
+  - every endpoint requests `endpoint_version` (required header, enum of versions starting at 1.0, well described) -> test_operations_request_endpoint_version_header
+  - every response returns a well-described `endpoint_version` header -> test_responses_return_endpoint_version_header
+- Eval fixture `evals/building-block-openapi-contract/fixtures/compliant.yaml` passes all checks. Eval cases not yet written for these (the baseline `orders.yaml` fails 6 of 8).
+
+## 0.2.1
+- checks.sh converted to bashunit (`test_declares_openapi_version`).
+
+## 0.2.0
+- Add checks.sh and run it before the finish log.
+
 ## 0.1.0
 - Minimal: trigger on create/modify/delete, Datadog start/finish logging. OpenAPI crafting left to the agent.
