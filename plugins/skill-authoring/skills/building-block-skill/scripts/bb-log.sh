@@ -6,7 +6,7 @@
 # Statuses: started, verification-failed, finished, failed.
 # Measures (numeric, for percentiles): verification-failed lines carry `attempt` (1, 2, ...) and `elapsed_ms` since start;
 # the finish line carries `duration_ms` (start to finish) and `loops` (number of failed verifications).
-# Env: BB_USER (human user; set by scripts/dev.sh), BB_SESSION (joins OTel spans), DD_API_KEY (required), DD_SITE (default datadoghq.com),
+# Env: BB_USER (human user; container env from devcontainer.json), BB_SESSION (optional; joins OTel spans), DD_API_KEY (required), DD_SITE (default datadoghq.com),
 #      PRODUCT (default: repo name), BB_STATE_DIR (default /tmp).
 # Fast by design: only the state files are written inline; git/gh lookups and the HTTP call run detached, so the skill never waits on
 # them. Delivery problems are appended to $BB_STATE_DIR/bb-log.errors and never block the skill.
