@@ -42,5 +42,10 @@ if [ -n "${DD_API_KEY:-}" ]; then
 fi
 
 devcontainer up --workspace-folder . >/dev/null
+# The container has no git identity of its own: pass the host's so commits made in it are attributed to you.
+GIT_ID=()
+n=$(git config user.name || true); e=$(git config user.email || true)
+[ -z "$n" ] || GIT_ID+=("GIT_AUTHOR_NAME=$n" "GIT_COMMITTER_NAME=$n")
+[ -z "$e" ] || GIT_ID+=("GIT_AUTHOR_EMAIL=$e" "GIT_COMMITTER_EMAIL=$e")
 mapfile -t OTEL < <(otel_env)
-exec devcontainer exec --workspace-folder . env "${OTEL[@]}" "${@:-copilot}"
+exec devcontainer exec --workspace-folder . env "${GIT_ID[@]}" "${OTEL[@]}" "${@:-copilot}"
