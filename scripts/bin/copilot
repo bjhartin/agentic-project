@@ -6,6 +6,11 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
 
+# Host login token (written by scripts/dev.sh from `gh auth token`) so Copilot needs no in-container login.
+if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && [ -s "$root/secrets/gh_token" ]; then
+  GH_TOKEN=$(cat "$root/secrets/gh_token"); export GH_TOKEN
+fi
+
 self_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 real=$(PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$self_dir" | paste -sd:) command -v copilot) \
   || { echo "copilot wrapper: real copilot not found on PATH" >&2; exit 127; }

@@ -37,6 +37,12 @@ if [ -n "${DD_API_KEY:-}" ]; then
   [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE in .env)" >&2
 fi
 
+# The host's GitHub login lives in the host keyring, so hand its token to the container via the gitignored secrets/ dir
+# (inside the workspace mount, read by the copilot wrapper at start). Skipped if .env already sets a token.
+if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && command -v gh >/dev/null; then
+  mkdir -p secrets && (umask 077; gh auth token > secrets/gh_token 2>/dev/null) || rm -f secrets/gh_token
+fi
+
 devcontainer up --workspace-folder . "${recreate[@]}" >/dev/null
 # Git identity is the container's global git config (read by git on every command, so changing it needs no restart).
 # Set from the host's effective identity here; re-run this script to change it.
