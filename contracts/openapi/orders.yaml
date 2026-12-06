@@ -1,13 +1,46 @@
 openapi: 3.0.3
 info:
   title: Orders Service
-  description: Reads and deletes orders.
+  description: Creates, reads and deletes orders.
   version: 1.0.0
   license:
     name: Proprietary
 servers:
   - url: https://api.example.com
 paths:
+  /orders:
+    parameters:
+      - $ref: "#/components/parameters/EndpointVersion"
+    post:
+      operationId: createOrder
+      summary: Create an order
+      description: Creates a new order in the pending state and returns it. The id is assigned by the service.
+      requestBody:
+        required: true
+        description: The order to create.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewOrder"
+      responses:
+        "201":
+          description: The created order
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
+            Location:
+              description: URL of the created order.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid order
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
   /orders/{id}:
     parameters:
       - $ref: "#/components/parameters/OrderId"
@@ -70,6 +103,19 @@ components:
         type: string
         pattern: '^[1-9][0-9]*\.[0-9]+$'
   schemas:
+    NewOrder:
+      type: object
+      description: The data needed to create an order.
+      required: [total]
+      properties:
+        total:
+          type: number
+          format: double
+          description: Order total in the given currency.
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          example: USD
     Order:
       type: object
       description: A customer order.
