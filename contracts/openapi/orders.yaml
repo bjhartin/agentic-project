@@ -1,44 +1,96 @@
 openapi: 3.0.3
 info:
   title: Orders Service
+  description: Reads and deletes orders.
   version: 1.0.0
+  license:
+    name: Proprietary
+servers:
+  - url: https://api.example.com
 paths:
   /orders/{id}:
+    parameters:
+      - $ref: "#/components/parameters/OrderId"
+      - $ref: "#/components/parameters/EndpointVersion"
     get:
       operationId: getOrderById
       summary: Get an order by id
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      description: Returns the order with the given id.
       responses:
         "200":
           description: The order
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Order"
         "404":
           description: Order not found
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
+    delete:
+      operationId: deleteOrderById
+      summary: Delete an order by id
+      description: Deletes the order with the given id.
+      responses:
+        "204":
+          description: Order deleted
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
+        "404":
+          description: Order not found
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
 components:
+  parameters:
+    OrderId:
+      name: id
+      in: path
+      required: true
+      description: Unique identifier of the order.
+      schema:
+        type: string
+    EndpointVersion:
+      name: endpoint_version
+      in: header
+      required: true
+      description: Version of this endpoint the client is requesting, formatted major.minor.
+      schema:
+        type: string
+        enum: ["1.0"]
+  headers:
+    EndpointVersion:
+      description: Version of this endpoint that produced the response, formatted major.minor.
+      schema:
+        type: string
+        pattern: '^[1-9][0-9]*\.[0-9]+$'
   schemas:
     Order:
       type: object
+      description: A customer order.
       required: [id, status, total, createdAt]
       properties:
         id:
           type: string
+          description: Unique identifier of the order.
         status:
           type: string
+          description: Lifecycle state of the order.
           enum: [pending, paid, shipped, delivered, cancelled]
         total:
           type: number
           format: double
+          description: Order total in the given currency.
         currency:
           type: string
+          description: ISO 4217 currency code.
           example: USD
         createdAt:
           type: string
           format: date-time
+          description: When the order was created.
