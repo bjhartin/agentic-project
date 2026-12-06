@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Emit a structured log line to Datadog for a building-block skill run.
 #   bb-log.sh start               <skill> "<task>"                         -> prints a new trace_guid on stdout
-#   bb-log.sh verification-failed <skill> "<task>" <trace_guid> ["<failing checks>"]   (once per failed checks.sh run)
+#   bb-log.sh verification-failed <skill> "<task>"|- <trace_guid> ["<failing checks>"]   (logged by checks.sh via run-checks.sh; - = task from start)
 #   bb-log.sh finish              <skill> "<task>" <trace_guid> [finished|failed]      (exactly once)
 # Statuses logged: started, verification-failed, finished, failed. verification-failed lines carry `attempt`.
 # Env: BB_USER (human user; set by scripts/dev.sh), DD_API_KEY (required), DD_SITE (default datadoghq.com), PRODUCT (default: repo name).
@@ -15,12 +15,13 @@ extra=""; attempt=""
 if [ "$mode" = start ]; then
   trace=$(cat /proc/sys/kernel/random/uuid)
   verb=Started; status=started
-  : > "$state/bb-$trace.started"
+  : > "$state/bb-$trace.started"; printf '%s' "$task" > "$state/bb-$trace.task"
 else
   trace=${4:?trace_guid}
   # One start and one finish per run: refuse unknown traces and any log after the finish.
   [ -e "$state/bb-$trace.started" ] || { echo "bb-log: unknown trace_guid $trace (no start recorded)" >&2; exit 3; }
   [ ! -e "$state/bb-$trace.finished" ] || { echo "bb-log: trace $trace already finished; not logging again" >&2; exit 4; }
+  [ "$task" != - ] || task=$(cat "$state/bb-$trace.task" 2>/dev/null || echo unknown)  # "-" = task recorded at start
   case "$mode" in
     verification-failed)
       verb="Verification failed"; status=verification-failed; extra=${5:-}

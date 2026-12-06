@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.0
+- `checks.sh` now requires a trace_guid (`checks.sh <trace_guid|none> [targets]`) and logs `verification-failed` itself on every failing run via shared `scripts/run-checks.sh` (failing test names in `failing_checks`; task read from the start record with `-`). Skills no longer log failures by hand, so baseline failures are captured too. `verify-skill.sh` requires SKILL.md to pass `"$trace"` and checks.sh to use the launcher.
 - `scripts/dev.sh` enables Copilot CLI OpenTelemetry to Datadog direct OTLP intake (traces: tokens, cost, tool calls, duration; service `copilot-cli`) and sets `BB_SESSION`; `bb-log.sh` adds `session`, matching the `bb.session` span attribute, to join semantic logs with traces. No Terraform needed to enable (API key only). OTLP metrics are configured but not yet seen arriving.
 - Log statuses are now `started`, `verification-failed`, `finished`, `failed` (was `ok`/`error`). New `bb-log.sh verification-failed` line after every failed `checks.sh` run, with `attempt` and `failing_checks`. `verify-skill.sh` requires skills to log it; meta checks cover the lifecycle.
 

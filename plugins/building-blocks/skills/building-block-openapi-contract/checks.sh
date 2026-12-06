@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Quality gate for building-block-openapi-contract (bashunit; colored output). Tools: redocly, yq, jq.
-# Run: ./checks.sh [target ...]   (args or CHECK_TARGETS="file ..." scope; default: contracts/openapi/*.y*ml)
+# Run: ./checks.sh <trace_guid|none> [target ...]   (args or CHECK_TARGETS="file ..." scope; default: contracts/openapi/*.y*ml)
 cd "$(git rev-parse --show-toplevel)" || exit 1
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then CHECK_TARGETS="${CHECK_TARGETS:-$*}" exec bashunit "$0"; fi
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 read -r -a targets <<< "${CHECK_TARGETS:-}"
 [ ${#targets[@]} -gt 0 ] || mapfile -t targets < <(ls contracts/openapi/*.y*ml 2>/dev/null)
 

@@ -22,7 +22,8 @@ start=$(line_of 'bb-log.sh start|\$BB start'); finish=$(line_of 'bb-log.sh finis
 [ -n "$start" ] && [ -n "$finish" ] && [ "$start" -lt "$finish" ] && ok "start precedes finish" || bad "start log must come before finish log"
 grep -qE '\$trace|"\$trace"' "$skill" 2>/dev/null && ok "trace_guid carried to finish" || bad "finish must reuse the \$trace from start"
 grep -qE '(finish|\$BB finish).*finished' "$skill" 2>/dev/null && grep -qE '(finish|\$BB finish).*failed' "$skill" && ok "finish reports finished|failed" || bad "finish must pass finished|failed"
-grep -qE 'verification-failed' "$skill" 2>/dev/null && ok "logs verification-failed per failed checks run" || bad "SKILL.md must log bb-log.sh verification-failed after each failed checks.sh run"
+grep -qE 'checks\.sh +"?\$trace' "$skill" 2>/dev/null && ok "SKILL.md passes \$trace to checks.sh" || bad "SKILL.md must run checks.sh with \"$trace\" so failed runs are logged"
+grep -q 'run-checks.sh' "$checks" 2>/dev/null && ok "checks.sh launches via run-checks.sh" || bad "checks.sh must launch through scripts/run-checks.sh (logs verification-failed)"
 
 # checks.sh presence and non-emptiness
 [ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"
@@ -40,6 +41,6 @@ cl=$(line_of 'checks\.sh')
 [ -n "$cl" ] && ok "SKILL.md references checks.sh" || bad "SKILL.md must run checks.sh"
 [ -n "$cl" ] && [ -n "$finish" ] && [ "$cl" -lt "$finish" ] && ok "checks.sh runs before finish log" || bad "checks.sh must run before the finish log"
 grep -qiE 'until it passes|re-run|rerun' "$skill" 2>/dev/null && ok "loop: fix and re-run until pass" || bad "SKILL.md must say to fix failures and re-run checks.sh until it passes"
-extra=$(find "$dir" -maxdepth 2 -name '*checks*' ! -name checks.sh ! -path '*/templates/*' 2>/dev/null)
+extra=$(find "$dir" -maxdepth 2 -name '*checks*' ! -name checks.sh ! -name run-checks.sh ! -path '*/templates/*' 2>/dev/null)
 [ -z "$extra" ] && ok "single checks entry point" || bad "extra checks entry scripts found (only checks.sh is the entry point): $extra"
 exit $fail
