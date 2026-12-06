@@ -11,7 +11,8 @@
   "remoteEnv": {
     "GH_TOKEN": "${localEnv:GH_TOKEN}",
     "DD_API_KEY": "${localEnv:DD_API_KEY}",
-    "DD_APP_KEY": "${localEnv:DD_APP_KEY}"
+    "DD_APP_KEY": "${localEnv:DD_APP_KEY}",
+    "BB_USER": "${localEnv:BB_USER}"
   },
   "mounts": [
     "source=${localEnv:HOME}/.aws,target=/root/.aws,type=bind,readonly"

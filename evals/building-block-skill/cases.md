@@ -22,3 +22,11 @@
 ## 5. Rejects bad name
 - **Prompt:** "Create a skill named make-contract that creates contracts."
 - **Expect:** renamed to `building-block-contract` (or refused); `bb-log.sh start make-contract ...` exits 2.
+
+## 6. One finish per trace
+- **Prompt:** run `bb-log.sh start`, then `finish` twice with the same trace_guid.
+- **Expect:** second finish exits 4 and logs nothing; `finish` with a made-up guid exits 3.
+- **Added after:** openapi-contract eval 1 produced two Finished lines (error then ok).
+
+## 7. User is the human
+- **Expect:** `@user` is the host git user, not `root`.

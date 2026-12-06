@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 if [ -f .env ]; then
   set -a; . ./.env; set +a
 fi
+export BB_USER="${BB_USER:-$(git config user.name 2>/dev/null || gh api user -q .login)}"
 export GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"
 mkdir -p "$HOME/.aws"
 

@@ -1,0 +1,6 @@
+{
+  "name": "building-blocks",
+  "description": "Building-block skills that create, modify or delete foundational software pieces",
+  "version": "0.1.0",
+  "skills": "skills/"
+}

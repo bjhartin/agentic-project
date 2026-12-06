@@ -1,0 +1,5 @@
+# Scores: building-block-openapi-contract
+
+| Date | Skill version | Pass rate | Notes |
+|---|---|---|---|
+| 2026-12-06 | 0.1.0 | 0/1 run | Eval 1: skill invoked, 2 logs shared trace_guid, but a duplicate finish was logged and user was root. Drove building-block-skill 0.3.0. Evals 2-4 not run. |

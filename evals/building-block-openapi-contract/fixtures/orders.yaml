@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Orders
+  version: 1.0.0
+  description: Orders service API.
+tags:
+  - name: orders
+    description: Order operations.
+paths:
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      summary: Get an order
+      description: Returns one order by id.
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+              example: { id: "o-1", total: 12.5 }
+        "404":
+          description: Not found.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+    delete:
+      operationId: deleteOrder
+      summary: Delete an order
+      description: Deletes one order by id.
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted.
+components:
+  schemas:
+    Order:
+      type: object
+      description: An order.
+      required: [id, total]
+      properties:
+        id: { type: string, description: Order id. }
+        total: { type: number, description: Order total. }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

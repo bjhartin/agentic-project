@@ -12,6 +12,11 @@
       "name": "skill-authoring",
       "source": "./plugins/skill-authoring",
       "description": "Meta-skills for creating and improving measured building-block skills"
+    },
+    {
+      "name": "building-blocks",
+      "source": "./plugins/building-blocks",
+      "description": "Building-block skills that create, modify or delete foundational software pieces"
     }
   ]
 }
