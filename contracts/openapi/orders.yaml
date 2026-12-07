@@ -95,6 +95,11 @@ paths:
           headers:
             endpoint_version:
               $ref: "#/components/headers/EndpointVersion"
+        "409":
+          description: The order has shipped and can no longer be replaced
+          headers:
+            endpoint_version:
+              $ref: "#/components/headers/EndpointVersion"
     delete:
       operationId: deleteOrderById
       summary: Delete an order by id
