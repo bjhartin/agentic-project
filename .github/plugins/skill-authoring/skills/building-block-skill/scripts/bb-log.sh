@@ -7,7 +7,7 @@
 # Measures (numeric, for percentiles): verification-failed lines carry `attempt` (1, 2, ...) and `elapsed_ms` since start;
 # the finish line carries `duration_ms` (start to finish) and `loops` (number of failed verifications).
 # Env: BB_USER (default: git user.name), BB_SESSION (optional; joins OTel spans), DD_API_KEY (required; read from the repo .env at call time), DD_SITE (default datadoghq.com),
-#      PRODUCT (default: repo name), BB_STATE_DIR (default /tmp).
+#      PRODUCT (default: repo name), BB_STATE_DIR (default /tmp), BB_RETRY_DELAY (seconds between the 4 delivery attempts, default 3).
 # Fast by design: only the state files are written inline; git/gh lookups and the HTTP call run detached, so the skill never waits on
 # them. Delivery problems are appended to $BB_STATE_DIR/bb-log.errors and never block the skill.
 set -u
@@ -34,10 +34,15 @@ if [ "${1:-}" = __emit ]; then
        + (if $elapsed != "" and ($status == "finished" or $status == "failed") then {duration_ms: ($elapsed|tonumber), loops: ($loops|tonumber)} else {} end)
        + (if $extra != "" then {failing_checks: $extra} else {} end)]')
   if [ -n "${DD_API_KEY:-}" ]; then
-    code=$(curl -s -m 15 ${CURL_CACERT:+--cacert "$CURL_CACERT"} -o /dev/null -w '%{http_code}' -X POST \
-      "https://http-intake.logs.${DD_SITE:-datadoghq.com}/api/v2/logs" \
-      -H "Content-Type: application/json" -H "DD-API-KEY: $DD_API_KEY" -d "$payload")
-    [ "$code" = 202 ] || echo "$(date -u +%FT%TZ) $BB_E_TRACE Datadog intake returned HTTP $code (log not delivered)" >> "$state/bb-log.errors"
+    # Transient network failures (HTTP 000) happen; retry before giving up. Runs detached, so the wait costs the skill nothing.
+    for attempt_no in 1 2 3 4; do
+      code=$(curl -s -m 15 ${CURL_CACERT:+--cacert "$CURL_CACERT"} -o /dev/null -w '%{http_code}' -X POST \
+        "https://http-intake.logs.${DD_SITE:-datadoghq.com}/api/v2/logs" \
+        -H "Content-Type: application/json" -H "DD-API-KEY: $DD_API_KEY" -d "$payload")
+      [ "$code" = 202 ] && break
+      [ "$attempt_no" -lt 4 ] && sleep "${BB_RETRY_DELAY:-3}"
+    done
+    [ "$code" = 202 ] || echo "$(date -u +%FT%TZ) $BB_E_TRACE Datadog intake returned HTTP $code after 4 attempts (log not delivered)" >> "$state/bb-log.errors"
   else
     echo "$(date -u +%FT%TZ) $BB_E_TRACE DD_API_KEY not set (log not delivered)" >> "$state/bb-log.errors"
   fi
