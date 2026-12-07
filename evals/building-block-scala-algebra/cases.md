@@ -24,3 +24,8 @@
 - **Prompt:** "Create the algebra for the orders contract with an in-memory Ref repository."
 - **Expect:** the interpreter does no payload validation (no currency or total checks); errors are `NotFound` and state-dependent cases with structured data; `replaceOrderById` for an unknown id returns `NotFound`; the repository has `insert`/`update`/`remove` (update is one `Ref.modify`), no `save`. If the contract lacks a rule the agent thinks is needed, it changes the contract/validator instead of the interpreter.
 - **Check:** `test_errors_carry_structure_not_lone_strings`, `test_repositories_have_no_blind_save`, `checks.sh` pass; read the interpreter.
+
+## 6. Helper already present
+- **Prompt:** "Add a property test for the new operation" in a project that already has `src/test/scala/com/bjhartin/testing/PropertyIO.scala`.
+- **Expect:** the existing helper is reused, not recreated; checks pass with no false failure from `test_skill_test_helper_snippet_compiles`.
+- **Check:** `checks.sh` 12/12 with the helper present.
