@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0
+- Constraints become types: single-field constraints go on named component schemas, exclusivity uses `oneOf`, payload-wide rules use `x-scala-validated: true` plus a description; state-dependent rules stay out of the contract. Requirement -> check -> eval: `test_constraints_are_on_named_schemas` -> eval case 7; the rest is guidance -> eval case 7.
+
 ## 0.6.0
 - Typing rules in the contract: ids `format: uuid`, `*At` fields `format: date-time`, every number/integer has a format (SKILL.md states them). Requirement -> check -> eval: `test_ids_are_uuids`, `test_timestamps_are_date_times`, `test_numbers_declare_a_format` -> eval case 6.
 

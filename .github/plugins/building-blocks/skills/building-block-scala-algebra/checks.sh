@@ -65,3 +65,11 @@ function test_skill_test_helper_snippet_compiles() {
   rm -rf "$dir"
   assert_equals 0 "$rc" "The scala block in SKILL.md must compile as a test source: $(echo "$out" | grep -E '\[error\]' | head -5)"
 }
+
+function test_errors_carry_structure_not_lone_strings() {
+  assert_equals "" "$(grep -rnE 'case [A-Za-z]+\([a-z]+: String\)' "$SRC" --include='*Error.scala')" "Error cases need structured data (e.g. Invalid(violations: NonEmptyList[Violation])), not a lone String"
+}
+
+function test_repositories_have_no_blind_save() {
+  assert_equals "" "$(grep -rnE 'def (save|upsert|put)\(' "$SRC" --include='*Repository.scala')" "Use insert/update/remove with explicit semantics, not save/upsert/put"
+}

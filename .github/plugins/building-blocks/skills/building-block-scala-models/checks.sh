@@ -31,3 +31,12 @@ function test_nothing_generated_is_committed() {
 function test_no_secrets_in_templates() {
   assert_equals 0 "$(gitleaks detect --no-git --source codegen >/dev/null 2>&1; echo $?)" "gitleaks must find no secrets in codegen/"
 }
+
+# Compile and tests cover the rest (missing Validator given, Arbitraries that violate a validator). This only checks each validator has its own test.
+function test_every_validated_schema_has_a_validator_spec() {
+  local missing="" name
+  for name in $(yq -r '.components.schemas | to_entries[] | select(.value."x-scala-validated" == true) | .key' contracts/openapi/*.y*ml 2>/dev/null); do
+    find src/test -name "${name}ValidatorSpec.scala" | grep -q . || missing="$missing $name"
+  done
+  assert_equals "" "$missing" "Each x-scala-validated schema needs a <Schema>ValidatorSpec in src/test"
+}
