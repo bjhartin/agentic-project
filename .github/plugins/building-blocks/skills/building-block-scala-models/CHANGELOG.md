@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- Documented how named primitive schemas reach the templates (`prepareSpec` yq rewrite to `x-scala-opaque`/`x-scala-pattern`), the `<Schema>Arbitrary`/`<Schema>Validator` naming, and `retryUntil` over `suchThat` in generated Gens. Arbitraries template now uses `retryUntil`.
+- Requirement -> check -> eval: every generated Arbitrary yields a value on 1000 samples, no `suchThat` -> `test_generated_arbitraries_sample_every_time` -> eval case 5. checks.sh now includes the sbt output tail in the failing assertion messages when sbt fails (bashunit hides hook output; generic diagnostics, no eval).
+
 ## 0.2.0
 - Constrained types: opaque types with smart constructors for named constrained schemas, sealed ADTs for `oneOf`, `Validator[A]` and `Violation` for `x-scala-validated` schemas, Arbitraries that must satisfy the validators. Requirement -> check -> eval: compile and generated tests (compiler-enforced) -> eval case 4; `test_every_validated_schema_has_a_validator_spec` -> eval case 4.
 

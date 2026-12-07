@@ -2,6 +2,7 @@
 package {{modelPackage}}
 
 import io.circe.syntax.*
+import org.scalacheck.Arbitrary
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 {{#models}}
@@ -26,6 +27,11 @@ import {{packageName}}.{{classname}}Validator.given
 class {{classname}}CodecSpec extends AnyFunSuite with ScalaCheckPropertyChecks {
   test("{{classname}} survives a JSON round trip") {
     forAll { (a: {{classname}}) => assert(a.asJson.as[{{classname}}] == Right(a)) }
+  }
+
+  test("the {{classname}} Arbitrary yields a value on every one of 1000 samples") {
+    val failures = (1 to 1000).count(_ => summon[Arbitrary[{{classname}}]].arbitrary.sample.isEmpty)
+    assert(failures == 0)
   }
 {{#vendorExtensions.x-scala-validated}}
 
