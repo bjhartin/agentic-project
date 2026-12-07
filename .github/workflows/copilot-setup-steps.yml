@@ -22,8 +22,11 @@ jobs:
       - name: Install tools
         run: scripts/install-tools.sh jdk aws gitleaks coursier terraform bashunit jq yq
 
-      - name: Put coursier apps on PATH
-        run: echo "$HOME/.local/share/coursier/bin" >> "$GITHUB_PATH"
+      - name: Put JDK 21 and coursier apps on PATH
+        run: |
+          echo "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64" >> "$GITHUB_ENV"
+          echo "/usr/lib/jvm/java-21-openjdk-amd64/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/coursier/bin" >> "$GITHUB_PATH"
 
       - name: Warm the sbt dependency cache
         run: sbt update
