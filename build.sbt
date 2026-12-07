@@ -62,6 +62,7 @@ lazy val root = (project in file("."))
       "org.scalatestplus" %% "scalacheck-1-18"                 % "3.2.19.0" % Test,
       "org.typelevel"     %% "cats-effect-testing-scalatest"   % "1.6.0"  % Test,
       "org.typelevel"     %% "scalacheck-effect"               % "1.0.4"  % Test,
+      "io.cucumber"       %% "cucumber-scala"                  % "9.3.0" % Test,
       "org.scalameta" %% "munit"             % "1.0.3" % Test,
       "org.typelevel" %% "munit-cats-effect" % "2.0.0" % Test
     ),
