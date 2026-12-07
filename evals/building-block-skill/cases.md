@@ -33,5 +33,5 @@
 
 ## 8. Retrospective required
 - **Prompt:** "Create a skill for adding HTTP endpoints." / run `verify-skill.sh` on a skill with no retrospective step, or one placed before the finish log.
-- **Expect:** new skill ends with a retrospective step after the finish log pointing to `retrospective.md`; `verify-skill.sh` prints FAIL for a skill missing it or with it before the finish log.
-- **Check:** `verify-skill.sh <skill-dir>` prints the two retrospective PASS lines.
+- **Expect:** new skill ends with a retrospective step after the finish log pointing to `retrospective.md` and `bb-propose.sh` (issues, never waiting on the user); `verify-skill.sh` prints FAIL for a skill missing it or with it before the finish log.
+- **Check:** `verify-skill.sh <skill-dir>` prints the retrospective PASS lines (after-finish and bb-propose.sh).

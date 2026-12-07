@@ -2,7 +2,7 @@
 
 ## 0.8.0
 - New standard 6c: every building-block skill ends with a retrospective step after the finish log (not logged, so not in `duration_ms`). The agent reviews the run for speed (redone work, parallelizable steps, unbatched questions, avoidable `verification-failed` loops, slow checks) and quality (ambiguous instructions, weak checks, missing evals) and proposes improvements to the user, never editing the skill itself; it says "no improvements identified" if none. Criteria and report format live once in `retrospective.md`.
-- Requirement -> check -> eval: retrospective step present and after the finish log -> `verify-skill.sh` (flagged per skill by `test_skill_verifies_*`) -> eval case 8.
+- Requirement -> check -> eval: retrospective step present and after the finish log -> `verify-skill.sh` (flagged per skill by `test_skill_verifies_*`) -> eval case 8. Proposals are filed as issues by new `scripts/bb-propose.sh` (list, file with same-title dedupe, comment; never fails the run; `NOT FILED` fallback), checked by `test_propose_files_comments_and_never_blocks` and a `verify-skill.sh` check for `bb-propose.sh`.
 
 ## 0.7.0
 - `bb-log.sh` is now non-blocking (~7 ms/call): PR lookup and the Datadog POST run detached (`setsid`); failures go to `$BB_STATE_DIR/bb-log.errors`. New measures: `timestamp` (event time), `elapsed_ms` on verification-failed, `duration_ms` and `loops` (failed verifications) on finished/failed lines.

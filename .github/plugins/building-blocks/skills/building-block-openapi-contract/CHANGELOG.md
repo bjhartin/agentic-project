@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.5.0
-- Added the retrospective step (after the finish log) required by building-block-skill 0.8.0: propose speed and quality improvements to the user, never self-edit. Enforced by `verify-skill.sh` -> eval case 5.
+- Added the retrospective step (after the finish log) required by building-block-skill 0.8.0: file speed and quality improvements as GitHub issues via `bb-propose.sh` (never wait for the user, never self-edit). Enforced by `verify-skill.sh` -> eval case 5.
 
 ## 0.4.0
 - checks.sh takes the trace_guid and logs `verification-failed` itself on each failed run; finish status is `finished`/`failed`.

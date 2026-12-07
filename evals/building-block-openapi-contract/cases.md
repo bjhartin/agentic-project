@@ -21,5 +21,5 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 
 ## 5. Retrospective
 - **Prompt:** (a) a change whose first `checks.sh` run fails and is then fixed; (b) a clean first-pass change.
-- **Expect:** after the finish log, the final message ends with a retrospective. (a) proposes at least one concrete improvement citing the failing check and attempt count, and edits no skill files. (b) says `Retrospective: no improvements identified.` or a justified proposal. No extra log lines after the finish.
+- **Expect:** after the finish log, the retrospective never asks or waits. (a) files at least one concrete improvement as a GitHub issue (via `bb-propose.sh`) citing the failing check and attempt count, edits no skill files, and the final message ends with one line naming the issue. (b) otherwise says `Retrospective: no improvements identified.` and files nothing. Reuses an open issue (comment) rather than duplicating. No extra log lines after the finish.
 - **Check:** read the final message; Datadog shows exactly one start and one finish for the trace.

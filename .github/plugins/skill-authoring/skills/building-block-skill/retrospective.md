@@ -4,8 +4,11 @@ Goal: the skills improve themselves, with the user deciding. After the run is fi
 look back at what you just did and ask whether the skill could be better. This step is not logged, so `duration_ms`
 measures the work, not the reflection.
 
-**Propose, never edit.** Do not change the skill, its `checks.sh` or its evals during the retrospective. Tell the user;
-apply only what they accept, and only through `building-block-skill` (baseline, check, eval, version bump).
+**Propose, never edit, never wait.** Do not change the skill, its `checks.sh` or its evals during the retrospective, and
+never ask the user a question or pause for an answer: the user may be away (autopilot), or the run may be one step of a
+larger piece of work (e.g. a feature that calls several building-block skills) that must keep going. Proposals are filed
+as GitHub issues the user can approve later by assigning them to Copilot, which works them through `building-block-skill`
+(baseline, check, eval, version bump).
 
 ## Look for
 
@@ -22,11 +25,21 @@ apply only what they accept, and only through `building-block-skill` (baseline, 
 - A check that was noisy or flaky, or that missed a defect you noticed.
 - Something that went wrong or surprised you that no eval case covers.
 
-## Report to the user
+## Report: file proposals, then continue
 
-Last thing in your final message, after the normal summary:
+Do this without waiting for or asking the user anything. Use `<path>/building-block-skill/scripts/bb-propose.sh`:
 
-- Nothing worth changing: one line, `Retrospective: no improvements identified.` Do not invent suggestions.
-- Otherwise, a short numbered list. Each item: what you observed (with evidence: attempt count, which check, which
-  step), the proposed change (`SKILL.md`, `checks.sh` or an eval case) and the expected benefit (time or loops saved,
-  defect prevented). Rank by benefit and keep it to the few that matter. End by asking which to apply.
+1. If there is nothing worth changing, file nothing and end your final message with one line:
+   `Retrospective: no improvements identified.` Do not invent suggestions.
+2. Otherwise, for each proposal worth the user's time (rank by benefit; usually 1-3):
+   - `bb-propose.sh list <skill>` shows open proposals for this skill. If one already covers it, add this run's evidence
+     with `bb-propose.sh comment <skill> "$trace" <number>` (repeat reports show how often a problem recurs).
+   - Otherwise `bb-propose.sh file <skill> "$trace" "<short imperative title>"` with the body on stdin. The body must let
+     someone who has not seen this run act on it: the **observation** with evidence (attempt count, failing check, step),
+     the **proposed change** (which of `SKILL.md`, `checks.sh` or an eval case, and what), the **expected benefit**
+     (time or loops saved, defect prevented) and how to **verify** it (the check and eval case that should cover it).
+     The repo is public: no secrets, tokens or internal data.
+3. End your final message with one line naming what you filed, e.g. `Retrospective: filed <url>, commented #12.`
+   If the script prints `NOT FILED`, put its proposals in your final message instead. Never retry in a loop.
+
+The user approves a proposal by assigning its issue to Copilot.
