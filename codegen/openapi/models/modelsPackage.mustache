@@ -1,4 +1,18 @@
-// GENERATED; intentionally empty (codecs live in each model's companion).
-package {{packageName}}
+// GENERATED; codecs live in each model's companion. Violation and Validator support constrained types and x-scala-validated schemas.
+package {{packageName}}.models
 
-package object models
+import cats.data.ValidatedNel
+import io.circe.{CursorOp, DecodingFailure}
+
+/** A rule a value broke; `field` is the JSON path ("" for a bare constrained value). */
+final case class Violation(field: String, message: String)
+
+object Violation {
+  def fromDecodingFailure(failure: DecodingFailure): Violation =
+    Violation(CursorOp.opsToPath(failure.history), failure.message)
+}
+
+/** Hand-written rules over one whole payload, required by the codec of every x-scala-validated schema. */
+trait Validator[A] {
+  def validate(a: A): ValidatedNel[Violation, A]
+}
