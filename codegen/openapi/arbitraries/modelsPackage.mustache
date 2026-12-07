@@ -1,0 +1,24 @@
+// GENERATED from the OpenAPI contract by codegen/openapi/arbitraries; do not edit.
+package {{modelPackage}}
+
+import org.scalacheck.{Arbitrary, Gen}
+
+/** ScalaCheck generators for every contract model. Usage: `import {{modelPackage}}.Arbitraries.given`. */
+object Arbitraries {
+{{#models}}
+{{#model}}
+{{#isEnum}}
+  given arbitrary{{classname}}: Arbitrary[{{classname}}] = Arbitrary(Gen.oneOf({{classname}}.values.toIndexedSeq))
+{{/isEnum}}
+{{^isEnum}}
+  given arbitrary{{classname}}: Arbitrary[{{classname}}] = Arbitrary(
+    for {
+{{#vars}}
+      {{name}} <- {{#required}}{{#isDouble}}Arbitrary.arbitrary[Double].suchThat(_.isFinite){{/isDouble}}{{^isDouble}}Arbitrary.arbitrary[{{{dataType}}}]{{/isDouble}}{{/required}}{{^required}}Gen.option({{#isDouble}}Arbitrary.arbitrary[Double].suchThat(_.isFinite){{/isDouble}}{{^isDouble}}Arbitrary.arbitrary[{{{dataType}}}]{{/isDouble}}){{/required}}
+{{/vars}}
+    } yield {{classname}}({{#vars}}{{name}}{{^-last}}, {{/-last}}{{/vars}})
+  )
+{{/isEnum}}
+{{/model}}
+{{/models}}
+}

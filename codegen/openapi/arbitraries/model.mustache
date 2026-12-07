@@ -1,0 +1,17 @@
+// GENERATED from the OpenAPI contract by codegen/openapi/arbitraries; do not edit.
+package {{modelPackage}}
+
+import io.circe.syntax.*
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
+import {{modelPackage}}.Arbitraries.given
+
+{{#models}}
+{{#model}}
+class {{classname}}CodecSpec extends AnyFunSuite with ScalaCheckPropertyChecks {
+  test("{{classname}} survives a JSON round trip") {
+    forAll { (a: {{classname}}) => assert(a.asJson.as[{{classname}}] == Right(a)) }
+  }
+}
+{{/model}}
+{{/models}}
