@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1
+- Fix (#23): `bb-log.sh` retries the Datadog POST up to 4 times (`BB_RETRY_DELAY`, default 3s; detached, so no cost to the skill) and logs one error only after the last attempt. Check: `test_log_delivery_retries_transient_failures` (fake curl: fails twice then succeeds; always fails).
+
 ## 0.8.0
 - New standard 6c: every building-block skill ends with a retrospective step after the finish log (not logged, so not in `duration_ms`). The agent reviews the run for speed (redone work, parallelizable steps, unbatched questions, avoidable `verification-failed` loops, slow checks) and quality (ambiguous instructions, weak checks, missing evals) and proposes improvements to the user, never editing the skill itself; it says "no improvements identified" if none. Criteria and report format live once in `retrospective.md`.
 - Requirement -> check -> eval: retrospective step present and after the finish log -> `verify-skill.sh` (flagged per skill by `test_skill_verifies_*`) -> eval case 8. Proposals are filed as issues by new `scripts/bb-propose.sh` (list, file with same-title dedupe, comment; never fails the run; `NOT FILED` fallback), checked by `test_propose_files_comments_and_never_blocks` and a `verify-skill.sh` check for `bb-propose.sh`.
