@@ -9,6 +9,8 @@ Models, codecs and Arbitraries are **generated at build time** from `contracts/o
 
 Stack and conventions (stated, not assumed): Scala 3, pure FP, cats-effect ecosystem, circe semi-auto `ConfiguredCodec` (contract field names mapped, optional fields omitted not null), `cats.Eq`/`Show` instances, Scala 3 `enum` for contract enums (with `value`, `fromValue`, `values`), scalatest + scalacheck for tests. Typing lives in the templates and `build.sbt` type mappings: `format: uuid` -> `java.util.UUID`, `date-time` -> `java.time.Instant`, `date` -> `java.time.LocalDate`, number -> `Double`. The contract must carry the precise types (ids `format: uuid`, timestamps `date-time`, numbers with a format); `building-block-openapi-contract` enforces that.
 
+Conventions (packaging and naming): generated code goes in package `com.bjhartin.<service>.models` (service = contract file name, lowercase, e.g. `orders`); one type per contract schema, named exactly as the schema (PascalCase); enum cases are PascalCase of the contract values; generated test helpers are `Arbitraries` (in the same package) and `<Model>CodecSpec` round-trip specs. Hand-written domain code lives beside it in `com.bjhartin.<service>` (see `building-block-scala-algebra`).
+
 Layout:
 - `codegen/openapi/models/` templates for main sources: `model.mustache` (case classes, enums, codecs, instances) and `modelsPackage.mustache`.
 - `codegen/openapi/arbitraries/` templates for test sources: `model.mustache` (a generated JSON round-trip property test per model) and `modelsPackage.mustache` (`object Arbitraries`, import with `Arbitraries.given`).

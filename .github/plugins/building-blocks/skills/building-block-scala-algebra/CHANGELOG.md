@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+- New skill. Creates, changes or removes a tagless-final algebra per OpenAPI contract, its error enum, its interpreter and its repository.
+- Requirement -> check -> eval:
+  - compiles under tpolecat strict flags and WartRemover (no var/null/throw/return/casts) -> `test_compiles_with_strict_flags_and_warts` -> eval case 1
+  - service tests pass -> `test_service_tests_pass` -> eval case 1
+  - one method per contract operationId -> `test_every_contract_operation_has_an_algebra_method` -> eval case 2
+  - algebra is a trait over F[_], no concrete effect -> `test_algebras_are_traits_over_f_without_a_concrete_effect` -> eval case 1
+  - interpreter polymorphic in F, MonadThrow or stronger -> `test_interpreters_are_polymorphic_in_f_with_monadthrow_or_stronger` -> eval case 1
+  - errors are an enum, methods return F[Either[Error, B]] -> `test_errors_are_enums_and_methods_return_either` -> eval case 1
+  - no println -> `test_no_println_or_console_output` -> none (generic hygiene)
+  - scalafmt clean -> `test_sources_are_formatted` -> none (generic hygiene)
+  - no secrets -> `test_no_secrets_in_sources` (gitleaks) -> none (generic hygiene)

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Quality gate for building-block-scala-algebra (bashunit; colored output). Tools: sbt, scalafmt, yq, gitleaks.
+# Run: ./checks.sh <trace_guid>
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
+SRC=src/main/scala/com/bjhartin
+OUT=""; RC=0
+
+# One sbt session serves compile and tests. tpolecat strict flags and WartRemover (no var/null/throw/return/casts) run as part of compile.
+function set_up_before_script() { OUT=$(SBT_TPOLECAT_CI=true sbt -batch Test/compile test 2>&1); RC=$?; }
+
+function test_compiles_with_strict_flags_and_warts() {
+  assert_equals "" "$(echo "$OUT" | grep -E 'Compilation failed|\[error\]' | head -20)" "Algebras and interpreters must compile under tpolecat strict flags and WartRemover"
+}
+
+function test_service_tests_pass() {
+  assert_equals 0 "$RC" "sbt Test/compile and test must pass; see: $(echo "$OUT" | grep -E 'FAILED|\*\*\*' | head -5)"
+}
+
+function test_every_contract_operation_has_an_algebra_method() {
+  local missing="" op
+  for op in $(yq -r '.paths[][] | select(type == "!!map") | .operationId // ""' contracts/openapi/*.yaml 2>/dev/null | grep .); do
+    grep -rqE "def $op\(" "$SRC" || missing="$missing $op"
+  done
+  assert_equals "" "$missing" "Every contract operationId needs an algebra method of that name"
+}
+
+function test_algebras_are_traits_over_f_without_a_concrete_effect() {
+  local traits; traits=$(grep -rlE '^trait [A-Za-z]+\[F\[_\]\]' "$SRC")
+  assert_not_equals "" "$traits" "Expected at least one tagless-final trait X[F[_]]"
+  # shellcheck disable=SC2086
+  assert_equals "" "$(grep -nE '\bIO\b|IO\[|cats\.effect\.IO' $traits)" "Algebra files must not mention a concrete effect type (IO)"
+}
+
+function test_interpreters_are_polymorphic_in_f_with_monadthrow_or_stronger() {
+  local bad="" f
+  for f in $(grep -rlE '^object [A-Za-z]+Service' "$SRC"); do
+    grep -qE 'def apply\[F\[_\]: *(MonadThrow|Async|Concurrent|Sync|Temporal|GenConcurrent|GenTemporal)' "$f" || bad="$bad $f"
+  done
+  assert_equals "" "$bad" "Service companions need apply[F[_]: MonadThrow (or stronger) ...]"
+}
+
+function test_errors_are_enums_and_methods_return_either() {
+  assert_equals "" "$(grep -rnE '^\s+def [a-z][A-Za-z]*\(.*\): F\[' "$SRC" --include='*Service.scala' | grep -vE 'F\[Either\[[A-Za-z]+Error, ' | head)" "Service methods must return F[Either[<Service>Error, B]]"
+  assert_not_equals "" "$(grep -rlE '^enum [A-Za-z]+Error' "$SRC")" "Expected an 'enum <Service>Error'"
+}
+
+function test_no_println_or_console_output() {
+  assert_equals "" "$(grep -rnE '\b(println|print|printStackTrace)\(' "$SRC")" "Use cats-effect Console/logging, not println"
+}
+
+function test_sources_are_formatted() {
+  assert_equals 0 "$(scalafmt --test --config .scalafmt.conf src >/dev/null 2>&1; echo $?)" "src must be scalafmt-clean"
+}
+
+function test_no_secrets_in_sources() {
+  assert_equals 0 "$(gitleaks detect --no-git --source src >/dev/null 2>&1; echo $?)" "gitleaks must find no secrets in src/"
+}

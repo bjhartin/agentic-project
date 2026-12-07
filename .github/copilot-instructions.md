@@ -32,7 +32,7 @@ Always work on a branch (never directly on `main`) and commit small and often, l
 A workbench for **self-improving, measured building-block skills** (Scala 3, cats-effect, sbt, AWS, Datadog, Terraform). Repo: `bjhartin/agentic-project` (public).
 
 Layout:
-- `.github/plugin/marketplace.json`, `.github/plugins/` – the skill marketplace (`skill-authoring`: the `building-block-skill` meta skill; `building-blocks`: e.g. `building-block-openapi-contract`). `.github/copilot/settings.json` makes Copilot here use it.
+- `.github/plugin/marketplace.json`, `.github/plugins/` – the skill marketplace (`skill-authoring`: the `building-block-skill` meta skill; `building-blocks`: e.g. `building-block-openapi-contract`, `-scala-models`, `-scala-algebra`). `.github/copilot/settings.json` makes Copilot here use it.
 - `evals/` – per-skill regression suites (`cases.md`, `scores.md`), run when a skill changes. Skill `checks.sh` validate the output of each skill run.
 - `contracts/openapi/` – API contracts, published to GitHub Pages by `.github/workflows/pages.yml`. `src/` – Scala app.
 - `infra/` – Terraform (`datadog/`, `github/` repo settings). `scripts/` – `dev.sh` (host launcher), `bin/copilot` (wrapper that loads `.env`), `dd-search.sh`, `bb-report.sh`. `docs/` – `secrets.md`, `todo.md`.
