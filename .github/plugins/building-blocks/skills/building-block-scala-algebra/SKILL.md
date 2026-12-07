@@ -25,7 +25,8 @@ An **algebra** is what the outside world's `A => F[B]` calls become inside the t
 Library gotchas that otherwise cost several compile-fix loops:
 - `PropF` is `org.scalacheck.effect.PropF` (scalacheck-effect). `PropF.forAllF` has no implicit conversion from `F[Boolean]` or `F[Assertion]`; wrap the result with `PropF.boolean[IO]`.
 - End each property body with **one boolean expression** (`a == x && b == y`). Multi-statement `yield` blocks of scalatest assertions fail under tpolecat (discarded `Assertion`).
-- Generated `Arbitraries` come from the contract and know nothing about domain rules (negative totals, arbitrary currency strings). Map them into valid inputs with a `Gen` (`Arbitrary.arbitrary[NewOrder].flatMap(...)`) and test invalid inputs with plain examples.
+- Generated `Arbitraries` are valid by construction (opaque types, validators in the models layer). Do not map them into valid inputs; only constrain state, e.g. `.map(_.copy(status = OrderStatus.Pending))`. Test invalid inputs with plain examples.
+- `IO` has no `withFilter`, so `for { (a, b) <- ioTuple }` and `case (a, b) <- ...` do not compile. Return a small case-class fixture (`final case class Fixture(order: Order, id: UUID)`) from the setup `IO` and read its fields, rather than destructuring tuples in an `IO` for-comprehension.
 - Put this helper once at `src/test/scala/com/bjhartin/testing/PropertyIO.scala` and mix it into every spec (`AsyncFreeSpec with AsyncIOSpec with PropertyIO`). A check compiles this exact block, so keep it compilable:
 
 ```scala

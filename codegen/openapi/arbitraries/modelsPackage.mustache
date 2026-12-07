@@ -2,6 +2,22 @@
 package {{modelPackage}}
 
 import org.scalacheck.{Arbitrary, Gen}
+{{#models}}
+{{#model}}
+{{#vendorExtensions.x-scala-opaque}}
+{{#vars}}
+{{#vendorExtensions.x-scala-pattern}}
+// Hand-written (src/test): a pattern cannot be generated from. Must be a given Arbitrary[{{classname}}] in object {{classname}}Arbitrary.
+import {{packageName}}.{{classname}}Arbitrary.given
+{{/vendorExtensions.x-scala-pattern}}
+{{/vars}}
+{{/vendorExtensions.x-scala-opaque}}
+{{#vendorExtensions.x-scala-validated}}
+// Hand-written (src/main): generated values are filtered through it, so they are always valid.
+import {{packageName}}.{{classname}}Validator.given
+{{/vendorExtensions.x-scala-validated}}
+{{/model}}
+{{/models}}
 
 /** ScalaCheck generators for every contract model. Usage: `import {{modelPackage}}.Arbitraries.given`. */
 object Arbitraries {
@@ -11,13 +27,28 @@ object Arbitraries {
   given arbitrary{{classname}}: Arbitrary[{{classname}}] = Arbitrary(Gen.oneOf({{classname}}.values.toIndexedSeq))
 {{/isEnum}}
 {{^isEnum}}
+{{#vendorExtensions.x-scala-opaque}}
+{{#vars}}
+{{^vendorExtensions.x-scala-pattern}}
   given arbitrary{{classname}}: Arbitrary[{{classname}}] = Arbitrary(
-    for {
+    Arbitrary.arbitrary[{{{dataType}}}]{{#isDouble}}.retryUntil(_.isFinite){{/isDouble}}
+      .map({{classname}}.from(_).toOption)
+      .retryUntil(_.isDefined)
+      .map(_.get)
+  )
+{{/vendorExtensions.x-scala-pattern}}
+{{/vars}}
+{{/vendorExtensions.x-scala-opaque}}
+{{^vendorExtensions.x-scala-opaque}}
+  given arbitrary{{classname}}: Arbitrary[{{classname}}] = Arbitrary(
+    (for {
 {{#vars}}
       {{name}} <- {{#required}}{{#isDouble}}Arbitrary.arbitrary[Double].retryUntil(_.isFinite){{/isDouble}}{{^isDouble}}Arbitrary.arbitrary[{{{dataType}}}]{{/isDouble}}{{/required}}{{^required}}Gen.option({{#isDouble}}Arbitrary.arbitrary[Double].retryUntil(_.isFinite){{/isDouble}}{{^isDouble}}Arbitrary.arbitrary[{{{dataType}}}]{{/isDouble}}){{/required}}
 {{/vars}}
-    } yield {{classname}}({{#vars}}{{name}}{{^-last}}, {{/-last}}{{/vars}})
+    } yield {{classname}}({{#vars}}{{name}}{{^-last}}, {{/-last}}{{/vars}})){{#vendorExtensions.x-scala-validated}}
+      .retryUntil(summon[Validator[{{classname}}]].validate(_).isValid){{/vendorExtensions.x-scala-validated}}
   )
+{{/vendorExtensions.x-scala-opaque}}
 {{/isEnum}}
 {{/model}}
 {{/models}}
