@@ -27,6 +27,21 @@ function test_log_script_records_the_run_lifecycle() {
   unset BB_STATE_DIR DD_API_KEY; rm -rf "$t"
 }
 
+function test_log_delivery_retries_transient_failures() {
+  local B=$PWD/.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh t
+  t=$(mktemp -d); mkdir "$t/bin"
+  # fake curl: prints 000 for the first $FAILS calls, then 202; counts calls
+  printf '#!/usr/bin/env bash\nn=$(cat "$BB_STATE_DIR/n" 2>/dev/null || echo 0); echo $((n+1)) > "$BB_STATE_DIR/n"\n[ "$n" -lt "$FAILS" ] && printf 000 || printf 202\n' > "$t/bin/curl"; chmod +x "$t/bin/curl"
+  local env=(env PATH="$t/bin:$PATH" BB_STATE_DIR="$t" DD_API_KEY=k BB_RETRY_DELAY=0 BB_E_TRACE=g BB_E_VERB=Finished BB_E_TASK=t BB_E_SKILL=building-block-x BB_E_STATUS=finished BB_E_EXTRA= BB_E_ATTEMPT= BB_E_ELAPSED=1 BB_E_LOOPS=0 BB_E_NOW=1)
+  "${env[@]}" FAILS=2 "$B" __emit >/dev/null 2>&1
+  assert_equals 3 "$(cat "$t/n")" "retried until the intake accepted it"
+  assert_file_not_exists "$t/bb-log.errors"
+  rm "$t/n"; "${env[@]}" FAILS=99 "$B" __emit >/dev/null 2>&1
+  assert_equals 4 "$(cat "$t/n")" "gives up after 4 attempts"
+  assert_equals 1 "$(wc -l < "$t/bb-log.errors")" "one error entry after the last attempt"
+  rm -rf "$t"
+}
+
 function test_checks_require_a_trace_and_log_failures() {
   local C=.github/plugins/building-blocks/skills/building-block-openapi-contract/checks.sh B=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh t
   t=$(mktemp -d); export BB_STATE_DIR=$t DD_API_KEY=
