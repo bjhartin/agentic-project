@@ -25,6 +25,12 @@ grep -qE '(finish|\$BB finish).*finished' "$skill" 2>/dev/null && grep -qE '(fin
 grep -qE 'checks\.sh +"?\$trace' "$skill" 2>/dev/null && ok "SKILL.md passes \$trace to checks.sh" || bad "SKILL.md must run checks.sh with \"$trace\" so failed runs are logged"
 grep -q 'run-checks.sh' "$checks" 2>/dev/null && ok "checks.sh launches via run-checks.sh" || bad "checks.sh must launch through scripts/run-checks.sh (logs verification-failed)"
 
+# retrospective: last step, after the finish log, points at the shared criteria
+retro=$(grep -nE 'retrospective\.md' "$skill" 2>/dev/null | tail -1 | cut -d: -f1)
+[ -n "$retro" ] && ok "retrospective step references retrospective.md" || bad "SKILL.md must end with a retrospective step pointing to building-block-skill/retrospective.md"
+[ -n "$retro" ] && [ -n "$finish" ] && [ "$retro" -gt "$finish" ] && ok "retrospective comes after the finish log" || bad "retrospective step must come after the finish log (it is not part of the measured run)"
+grep -q 'bb-propose\.sh' "$skill" 2>/dev/null && ok "retrospective files proposals via bb-propose.sh" || bad "retrospective step must file proposals with bb-propose.sh (never wait for the user)"
+
 # checks.sh presence and non-emptiness
 [ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"
 [ -s "$checks" ] && ok "checks.sh non-empty" || bad "checks.sh empty"
