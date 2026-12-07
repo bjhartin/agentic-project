@@ -89,3 +89,22 @@ function test_responses_return_endpoint_version_header() {
         then \"\\(\$i) \\(\$c) endpoint_version header schema must be a string with a pattern or enum\"
       else empty end")" "Every response must return a well-described endpoint_version header"
 }
+
+# Typing rules: precise types in the contract flow into precise Scala types (UUID, Instant, Int/Long/Double) via the templates.
+IDLIKE='test("^id$|Id$|_id$")'
+function test_ids_are_uuids() {
+  assert_equals "" "$(offenders "[ (.. | objects | select(has(\"properties\")) | .properties | to_entries[]
+      | select(.key | $IDLIKE) | select((.value | r | .type) == \"string\" and ((.value | r | .format // \"\") != \"uuid\")) | \"field \\(.key)\"),
+      ($OPS | .id as \$i | .op.parameters[]? | select(.name | $IDLIKE)
+        | select((.schema | r | .type) == \"string\" and ((.schema | r | .format // \"\") != \"uuid\")) | \"\\(\$i) param \\(.name)\") ] | unique[]")" "Id fields and parameters must be type: string, format: uuid"
+}
+
+function test_timestamps_are_date_times() {
+  assert_equals "" "$(offenders '[.. | objects | select(has("properties")) | .properties | to_entries[]
+    | select(.key | test("At$")) | select((.value | r | .type) == "string" and ((.value | r | .format // "") != "date-time")) | .key] | unique[]')" "Fields named *At must be type: string, format: date-time"
+}
+
+function test_numbers_declare_a_format() {
+  assert_equals "" "$(offenders '[.. | objects | select(.type == "number" or .type == "integer") | select((.format // "") == "")
+    | "\(.type) without format (use double/float, int32/int64)"] | unique[]')" "Every number and integer needs a format"
+}
