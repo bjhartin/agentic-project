@@ -4,7 +4,7 @@
 # Add tests as functions named test_*. A test may call other scripts or tools; its exit code / assertions decide.
 # Contract: exit 0 only if every test passes; no side effects.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 read -r -a targets <<< "${CHECK_TARGETS:-}"
 
 # function test_example() { assert_file_exists "some/file"; }

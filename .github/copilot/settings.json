@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "bjhartin-agentic": {
+      "source": {
+        "source": "github",
+        "repo": "bjhartin/agentic-project"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "skill-authoring@bjhartin-agentic": true,
+    "building-blocks@bjhartin-agentic": true
+  }
+}

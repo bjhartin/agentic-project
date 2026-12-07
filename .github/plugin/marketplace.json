@@ -10,12 +10,12 @@
   "plugins": [
     {
       "name": "skill-authoring",
-      "source": "./plugins/skill-authoring",
+      "source": "./.github/plugins/skill-authoring",
       "description": "Meta-skills for creating and improving measured building-block skills"
     },
     {
       "name": "building-blocks",
-      "source": "./plugins/building-blocks",
+      "source": "./.github/plugins/building-blocks",
       "description": "Building-block skills that create, modify or delete foundational software pieces"
     }
   ]
