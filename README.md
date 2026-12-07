@@ -5,6 +5,7 @@ Workbench for self-improving, measured Copilot skills; Scala 3 + cats-effect + s
 - `.devcontainer/` – JDK 21, sbt (coursier), AWS CLI, gh, Copilot CLI, gitleaks
 - `.github/plugin/marketplace.json` + `.github/plugins/` – skill marketplace (`copilot plugin marketplace add bjhartin/agentic-project`); `.github/copilot/settings.json` makes Copilot in this repo (CLI and cloud) use it automatically
 - `codegen/openapi/` – mustache templates that turn contracts into Scala models, codecs and Arbitraries at build time (`building-block-scala-models`)
+- `docs/approach.md` – how measured, self-improving building-block skills work (change loop, checks, evals, metrics, retrospective)
 - `docs/handoff.md` – working agreements, Scala conventions and current state for sessions picking this up
 - `evals/` – measurement of skills
 - `docs/secrets.md` – secrets handling
