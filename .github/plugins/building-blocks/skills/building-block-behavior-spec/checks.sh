@@ -98,6 +98,16 @@ function test_step_definitions_exist() {
   assert_not_equals 0 "$(grep -rlE 'extends .*(ScalaDsl|EN)\b' "$STEPS" 2>/dev/null | wc -l)" "Expected a step definition class (extends ScalaDsl with EN) under $STEPS/"
 }
 
+function test_world_is_acquired_per_scenario_and_released() {
+  local bad="" w
+  for w in "$STEPS"/*World.scala; do
+    [ -f "$w" ] || { bad="no *World.scala under $STEPS;"; break; }
+    grep -qE 'def acquire[^=]*:[[:space:]]*IO\[' "$w" || bad="$bad $w lacks def acquire: IO[(World, IO[Unit])];"
+  done
+  grep -rqE 'After[[:space:]]*[({]' "$STEPS" 2>/dev/null || bad="$bad steps never release the world in an After hook;"
+  assert_equals "" "$bad" "Each scenario acquires its own World (new steps instance) and releases it in an After hook; no global world"
+}
+
 function test_steps_compile_and_codec_spec_passes() {
   local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch 'testOnly *CucumberCodecSpec' 2>&1); rc=$?
   assert_equals 0 "$rc" "sbt Test/compile (tpolecat + WartRemover) and CucumberCodecSpec must pass; see: $(echo "$out" | grep -E 'error|FAILED' | head -5)"
