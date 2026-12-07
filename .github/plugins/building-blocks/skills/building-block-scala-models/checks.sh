@@ -7,14 +7,25 @@ GEN=target/scala-3.3.4/src_managed
 OUT=""; RC=0
 
 # One sbt session (slow to start) serves the compile and test checks: generate, compile, run the generated tests.
-function set_up_before_script() { OUT=$(sbt -batch Test/compile test 2>&1); RC=$?; }
+function set_up_before_script() { RC=0; OUT=$(sbt -batch Test/compile test 2>&1) || RC=$?; }
+
+# bashunit swallows hook output, so the tail of sbt's output goes into the failing assertion messages instead of a bare "exit code 1".
+function sbt_tail() { [[ $RC -ne 0 ]] && printf 'sbt exited %s; last 40 lines:\n%s' "$RC" "$(echo "$OUT" | tail -40)"; return 0; }
 
 function test_generated_sources_compile() {
-  assert_equals "" "$(echo "$OUT" | grep -E 'Compilation failed|\[error\]' | head -20)" "Generated models, codecs and Arbitraries must compile"
+  assert_equals "" "$(echo "$OUT" | grep -E 'Compilation failed|\[error\]' | head -20)" "Generated models, codecs and Arbitraries must compile. $(sbt_tail)"
 }
 
 function test_generated_round_trip_tests_pass() {
   assert_equals 0 "$RC" "sbt Test/compile and test must pass (generated round-trip property tests included); see: $(echo "$OUT" | grep -E 'FAILED|\*\*\*' | head -5)"
+}
+
+# Gen.suchThat discards instead of retrying, so a Gen built with it silently yields nothing for some samples; generated Gens use retryUntil.
+function test_generated_arbitraries_sample_every_time() {
+  assert_equals "" "$(grep -rn 'suchThat' codegen $GEN 2>/dev/null | head -5)" "Generated Gens must use retryUntil, never suchThat"
+  local specs; specs=$(grep -rl 'yields a value on every one of 1000 samples' $GEN 2>/dev/null)
+  assert_not_equals "" "$specs" "Generated specs must sample every Arbitrary 1000 times"
+  assert_equals "" "$(echo "$OUT" | grep -E 'Arbitrary yields a value.*\*\*\* FAILED' | head -5)" "Every generated Arbitrary must yield a value on all 1000 samples"
 }
 
 function test_generated_sources_are_formatted() {

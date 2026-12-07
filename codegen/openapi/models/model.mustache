@@ -26,6 +26,35 @@ object {{classname}} {
 }
 {{/isEnum}}
 {{^isEnum}}
+{{#vendorExtensions.x-scala-opaque}}
+/** {{{description}}} */
+opaque type {{classname}} = {{#vars}}{{{dataType}}}{{/vars}}
+
+object {{classname}} {
+{{#vars}}
+  /** Parse, don't validate: the only way to make a {{classname}} from a raw value. */
+  def from(value: {{{dataType}}}): Either[Violation, {{classname}}] =
+    List[Option[String]](
+      None{{#vendorExtensions.x-scala-pattern}},
+      Option.when(!"""{{{.}}}""".r.matches(value))("""must match {{{.}}}"""){{/vendorExtensions.x-scala-pattern}}{{#minimum}},
+      Option.when(value {{#exclusiveMinimum}}<={{/exclusiveMinimum}}{{^exclusiveMinimum}}<{{/exclusiveMinimum}} {{{.}}})("must be {{#exclusiveMinimum}}>{{/exclusiveMinimum}}{{^exclusiveMinimum}}>={{/exclusiveMinimum}} {{{.}}}"){{/minimum}}{{#maximum}},
+      Option.when(value {{#exclusiveMaximum}}>={{/exclusiveMaximum}}{{^exclusiveMaximum}}>{{/exclusiveMaximum}} {{{.}}})("must be {{#exclusiveMaximum}}<{{/exclusiveMaximum}}{{^exclusiveMaximum}}<={{/exclusiveMaximum}} {{{.}}}"){{/maximum}}{{#minLength}},
+      Option.when(value.length < {{{.}}})("must have at least {{{.}}} characters"){{/minLength}}{{#maxLength}},
+      Option.when(value.length > {{{.}}})("must have at most {{{.}}} characters"){{/maxLength}}
+    ).flatten.headOption.toLeft(value).left.map(Violation("", _))
+
+  extension (a: {{classname}}) def value: {{{dataType}}} = a
+
+  given cats.Eq[{{classname}}] = cats.Eq.fromUniversalEquals
+  given cats.Show[{{classname}}] = cats.Show.fromToString
+  given io.circe.Codec[{{classname}}] = io.circe.Codec.from(
+    io.circe.Decoder.decode{{#isString}}String{{/isString}}{{#isDouble}}Double{{/isDouble}}{{#isInteger}}Int{{/isInteger}}{{#isLong}}Long{{/isLong}}.emap(from(_).left.map(_.message)),
+    io.circe.Encoder.encode{{#isString}}String{{/isString}}{{#isDouble}}Double{{/isDouble}}{{#isInteger}}Int{{/isInteger}}{{#isLong}}Long{{/isLong}}.contramap[{{classname}}](a => a)
+  )
+{{/vars}}
+}
+{{/vendorExtensions.x-scala-opaque}}
+{{^vendorExtensions.x-scala-opaque}}
 /** {{{description}}} */
 final case class {{classname}}(
 {{#vars}}
@@ -45,11 +74,24 @@ object {{classname}} {
 
   given cats.Eq[{{classname}}] = cats.Eq.fromUniversalEquals
   given cats.Show[{{classname}}] = cats.Show.fromToString
+{{#vendorExtensions.x-scala-validated}}
+  // x-scala-validated: decoding requires a hand-written Validator[{{classname}}]; a missing one is a compile error.
+  given (using validator: Validator[{{classname}}]): io.circe.Codec.AsObject[{{classname}}] = {
+    val derived = io.circe.derivation.ConfiguredCodec.derived[{{classname}}]
+    val validating = derived.emap(a =>
+      validator.validate(a).toEither.left.map(_.toList.map(v => s"${v.field}: ${v.message}").mkString("; "))
+    )
+    io.circe.Codec.AsObject.from(validating, derived.mapJsonObject(_.filter(!_._2.isNull)))
+  }
+{{/vendorExtensions.x-scala-validated}}
+{{^vendorExtensions.x-scala-validated}}
   given io.circe.Codec.AsObject[{{classname}}] = {
     val derived = io.circe.derivation.ConfiguredCodec.derived[{{classname}}]
     io.circe.Codec.AsObject.from(derived, derived.mapJsonObject(_.filter(!_._2.isNull)))
   }
+{{/vendorExtensions.x-scala-validated}}
 }
+{{/vendorExtensions.x-scala-opaque}}
 {{/isEnum}}
 {{/model}}
 {{/models}}

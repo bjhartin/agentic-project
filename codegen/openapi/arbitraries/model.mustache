@@ -2,16 +2,43 @@
 package {{modelPackage}}
 
 import io.circe.syntax.*
+import org.scalacheck.Arbitrary
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
-import {{modelPackage}}.Arbitraries.given
-
 {{#models}}
 {{#model}}
+{{^vendorExtensions.x-scala-opaque}}
+import {{modelPackage}}.Arbitraries.given
+{{/vendorExtensions.x-scala-opaque}}
+{{#vendorExtensions.x-scala-opaque}}
+{{#vars}}
+{{^vendorExtensions.x-scala-pattern}}
+import {{modelPackage}}.Arbitraries.given
+{{/vendorExtensions.x-scala-pattern}}
+{{#vendorExtensions.x-scala-pattern}}
+import {{packageName}}.{{classname}}Arbitrary.given
+{{/vendorExtensions.x-scala-pattern}}
+{{/vars}}
+{{/vendorExtensions.x-scala-opaque}}
+{{#vendorExtensions.x-scala-validated}}
+import {{packageName}}.{{classname}}Validator.given
+{{/vendorExtensions.x-scala-validated}}
+
 class {{classname}}CodecSpec extends AnyFunSuite with ScalaCheckPropertyChecks {
   test("{{classname}} survives a JSON round trip") {
     forAll { (a: {{classname}}) => assert(a.asJson.as[{{classname}}] == Right(a)) }
   }
+
+  test("the {{classname}} Arbitrary yields a value on every one of 1000 samples") {
+    val failures = (1 to 1000).count(_ => summon[Arbitrary[{{classname}}]].arbitrary.sample.isEmpty)
+    assert(failures == 0)
+  }
+{{#vendorExtensions.x-scala-validated}}
+
+  test("the {{classname}} Arbitrary only produces values its Validator accepts") {
+    forAll { (a: {{classname}}) => assert(summon[Validator[{{classname}}]].validate(a).isValid) }
+  }
+{{/vendorExtensions.x-scala-validated}}
 }
 {{/model}}
 {{/models}}

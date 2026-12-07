@@ -60,7 +60,7 @@ function test_no_secrets_in_sources() {
 # The SKILL.md helper snippet is compiled (not just read) so it cannot rot when library versions change.
 function test_skill_test_helper_snippet_compiles() {
   local dir=src/test/scala/skillsnippet; mkdir -p "$dir"
-  awk '/^```scala$/{f=1;next} /^```$/{f=0} f' .github/plugins/building-blocks/skills/building-block-scala-algebra/SKILL.md > "$dir/PropertyIO.scala"
+  awk '/^```scala$/{f=1;next} /^```$/{f=0} f' .github/plugins/building-blocks/skills/building-block-scala-algebra/SKILL.md | sed 's/^package .*/package skillsnippet/' > "$dir/PropertyIO.scala" # own package, so a project copy of PropertyIO does not clash
   local out; out=$(SBT_TPOLECAT_CI=true sbt -batch Test/compile 2>&1); local rc=$?
   rm -rf "$dir"
   assert_equals 0 "$rc" "The scala block in SKILL.md must compile as a test source: $(echo "$out" | grep -E '\[error\]' | head -5)"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+- Test pattern (#21): use a case-class fixture instead of tuple patterns in `IO` for-comprehensions (no `withFilter`); generated Arbitraries are valid by construction, so only constrain state instead of mapping them into valid inputs.
+- No new check (guidance only) -> eval case 4.
+
+## 0.3.1
+- Fix (#20): `test_skill_test_helper_snippet_compiles` compiles the SKILL.md block in its own package, so it no longer collides with the project's own `PropertyIO.scala` (which the skill tells you to create).
+
 ## 0.3.0
 - Responsibility moved: payload validation belongs to the models layer (types and `Validator`, enforced at decode); the algebra receives valid input and only reports `NotFound` and state-dependent errors. Also: failure order (NotFound, then state rules), explicit atomic repository methods (no blind save/upsert).
 - Requirement -> check -> eval: no lone-String error cases -> `test_errors_carry_structure_not_lone_strings` -> eval case 5; no blind save -> `test_repositories_have_no_blind_save` -> eval case 5; no payload re-validation and failure order -> none (guidance) -> eval case 5.

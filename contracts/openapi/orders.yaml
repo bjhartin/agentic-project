@@ -135,22 +135,29 @@ components:
         type: string
         pattern: '^[1-9][0-9]*\.[0-9]+$'
   schemas:
+    CurrencyCode:
+      type: string
+      description: ISO 4217 currency code, three uppercase letters.
+      pattern: '^[A-Z]{3}$'
+      example: USD
+    Amount:
+      type: number
+      format: double
+      description: A monetary amount, never negative.
+      minimum: 0
     NewOrder:
       type: object
       description: The data needed to create an order.
       required: [total]
       properties:
         total:
-          type: number
-          format: double
-          description: Order total in the given currency.
+          $ref: "#/components/schemas/Amount"
         currency:
-          type: string
-          description: ISO 4217 currency code.
-          example: USD
+          $ref: "#/components/schemas/CurrencyCode"
     Order:
       type: object
-      description: A customer order.
+      description: A customer order. When shippedAt is present it must not be before createdAt.
+      x-scala-validated: true
       required: [id, status, total, createdAt]
       properties:
         id:
@@ -162,14 +169,14 @@ components:
           description: Lifecycle state of the order.
           enum: [pending, paid, shipped, delivered, cancelled]
         total:
-          type: number
-          format: double
-          description: Order total in the given currency.
+          $ref: "#/components/schemas/Amount"
         currency:
-          type: string
-          description: ISO 4217 currency code.
-          example: USD
+          $ref: "#/components/schemas/CurrencyCode"
         createdAt:
           type: string
           format: date-time
           description: When the order was created.
+        shippedAt:
+          type: string
+          format: date-time
+          description: When the order was shipped; if present, not before createdAt.

@@ -6,3 +6,5 @@
 | 2026-12-07 | 0.2.0 | snippet check green; negative: unused import in snippet failed it; eval 4 not yet run by an agent | Issue #16: orders algebra run had 4 compile-fix loops before first checks.sh. |
 | 2026-12-07 | 0.3.0 | eval 5 not yet run by an agent | Guidance from review of the first generated orders algebra. |
 | 2026-12-07 | 0.3.0 | eval 5: pass on behavior, run logged failed (1/1) | Agent run (trace 854f5932): no payload validation in the interpreter, NotFound then state rule, structured errors, insert/update/remove with atomic update; 11/12 checks, 2m38s. The 12th, test_skill_test_helper_snippet_compiles, is a false failure (it collides with the project PropertyIO.scala; #20, a bug in this skill). Retrospective found #21. Watch: agent invented a state rule (AlreadyShipped) the contract does not state. |
+| 2026-12-07 | 0.3.1 | check fix; eval 6 not yet run by an agent | #20: snippet check verified green with PropertyIO.scala present in the project. |
+| 2026-12-07 | 0.3.2 | guidance only; eval 4 not yet run by an agent | #21: fixture case class over tuples in IO; Arbitraries valid by construction. |

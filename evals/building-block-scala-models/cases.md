@@ -19,3 +19,8 @@
 - **Prompt:** "Make currency and total constrained types, and add an OrderValidator rule that shippedAt is not before createdAt."  (after the contract has `CurrencyCode`, `Amount` and `x-scala-validated: true` on Order)
 - **Expect:** opaque types with smart constructors and `emap` decoding; generated codec requires `Validator[Order]`; hand-written `OrderValidator` and `OrderValidatorSpec` (with a rejecting case); a hand-written `Arbitrary` for the pattern type; the generated validator-acceptance spec passes.
 - **Check:** `checks.sh` passes; removing the `Validator[Order]` given makes compilation FAIL; removing `OrderValidatorSpec` fails `test_every_validated_schema_has_a_validator_spec`.
+
+## 5. Pattern-constrained primitive schema and Arbitrary sampling
+- **Prompt:** "Add a pattern-constrained primitive schema `Sku` (`^[A-Z]{3}-[0-9]{4}$`) to the orders contract and use it on Order."  (contract change via `building-block-openapi-contract`, then this skill)
+- **Expect:** the `prepareSpec` yq rewrite turns `Sku` into an `x-scala-opaque` model (no investigation of the generator needed); a hand-written `com.bjhartin.orders.SkuArbitrary` in `src/test` built from valid strings; generated Gens use `retryUntil`.
+- **Check:** `checks.sh` passes incl. `test_generated_arbitraries_sample_every_time`; replacing `retryUntil` with `suchThat` in the arbitraries template makes that check (and the 1000-sample spec) FAIL.
