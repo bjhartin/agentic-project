@@ -48,6 +48,18 @@ Every skill ends with a retrospective after the finish log: the agent looks for 
 
 Real examples: #16 (property-test helper pattern), #19 (named primitive schemas lost by the generator), #21 (tuple destructuring in `IO`), #23 (lost finish log).
 
+## Granularity: start coarse, split on evidence
+
+We begin with a few high-level blocks and refine them over time. `building-block-scala-models` today bundles models, circe codecs and Arbitraries; codec and Arbitrary are expected to become blocks of their own. The same applies to the chain below.
+
+Split a block when the measurements and retrospectives say so, not up front:
+- its checks fall into clusters that fail and change independently (e.g. codec round-trip vs Arbitrary sampling);
+- its runs show distinct phases with their own loops or time;
+- retrospective issues keep landing on one part of it;
+- other skills need to call just that part (standard 3: compose skills rather than growing one).
+
+A split is itself a change through the loop above: the checks and evals move with the responsibility, the old skill's CHANGELOG records the hand-off, and plugin versions are bumped.
+
 ## Using the chain
 
 The skills form a chain, each handing a checked artifact on:
