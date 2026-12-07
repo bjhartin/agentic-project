@@ -1,0 +1,24 @@
+---
+name: building-block-scala-models
+description: Create, modify or delete the Scala 3 models, circe codecs and ScalaCheck Arbitraries that are generated from an OpenAPI contract (the mustache templates in codegen/openapi and the sbt generation wiring in build.sbt). Use whenever the agent is about to add, change, rename or remove how contract schemas become Scala types, or to change typing rules (UUID, Instant, enums). Not for editing the contract itself or for hand-written domain code. Logs the run to Datadog.
+---
+
+# building-block-scala-models
+
+Models, codecs and Arbitraries are **generated at build time** from `contracts/openapi/*.yaml` by openapi-generator via sbt, using our own templates. Nothing generated is ever committed or hand-edited; a model change is a contract change (use `building-block-openapi-contract`) or a template change (this skill).
+
+Stack and conventions (stated, not assumed): Scala 3, pure FP, cats-effect ecosystem, circe semi-auto `ConfiguredCodec` (contract field names mapped, optional fields omitted not null), `cats.Eq`/`Show` instances, Scala 3 `enum` for contract enums (with `value`, `fromValue`, `values`), scalatest + scalacheck for tests. Typing lives in the templates and `build.sbt` type mappings: `format: uuid` -> `java.util.UUID`, `date-time` -> `java.time.Instant`, `date` -> `java.time.LocalDate`, number -> `Double`. Ids in a contract must declare `format: uuid` (checked).
+
+Layout:
+- `codegen/openapi/models/` templates for main sources: `model.mustache` (case classes, enums, codecs, instances) and `modelsPackage.mustache`.
+- `codegen/openapi/arbitraries/` templates for test sources: `model.mustache` (a generated JSON round-trip property test per model) and `modelsPackage.mustache` (`object Arbitraries`, import with `Arbitraries.given`).
+- `build.sbt`: `openApiSettings`, `generatedSources` (runs the generator, then scalafmt on its output). Output is in `target/.../src_managed/{main,test}`.
+
+Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-scala-models`.
+
+1. **Start log:** `trace=$($BB start $SKILL "<Creating|Modifying|Deleting> scala models: <change>")`. Use this one `$trace` for the whole run.
+2. Make the change in the templates and/or `build.sbt` (never in generated output). If the contract must change (e.g. an id needs `format: uuid`), do it through `building-block-openapi-contract` first.
+3. Run `.github/plugins/building-blocks/skills/building-block-scala-models/checks.sh "$trace"`. On failure, fix and re-run until it passes. checks.sh logs each failed run itself because you pass it `"$trace"`; do not log failures yourself. Do not log a finish while still iterating.
+4. **Finish log, exactly once, after step 3 ends:** `$BB finish $SKILL "<same task text>" "$trace" finished` if checks pass, or `failed` only if you give up and report the failing checks.
+5. Report what changed and the `trace_guid`.
+6. **Retrospective (after the finish log; nothing is logged):** follow `.github/plugins/skill-authoring/skills/building-block-skill/retrospective.md`: look back at the run for ways this skill could be faster (redone work, parallelizable steps, unbatched questions, avoidable `verification-failed` loops, slow checks) or better (ambiguous instructions, weak checks, missing eval cases). Propose improvements as GitHub issues with `.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-propose.sh` (list, then file or comment), never wait for or ask the user, and do not edit the skill yourself. If there are none, say `Retrospective: no improvements identified.`

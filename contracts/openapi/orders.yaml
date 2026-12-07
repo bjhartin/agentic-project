@@ -119,6 +119,7 @@ components:
       description: Unique identifier of the order.
       schema:
         type: string
+        format: uuid
     EndpointVersion:
       name: endpoint_version
       in: header
@@ -155,6 +156,7 @@ components:
         id:
           type: string
           description: Unique identifier of the order.
+          format: uuid
         status:
           type: string
           description: Lifecycle state of the order.
