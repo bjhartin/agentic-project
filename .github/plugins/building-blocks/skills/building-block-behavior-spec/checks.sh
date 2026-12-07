@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Quality gate for building-block-behavior-spec (bashunit; colored output). Tools: awk, yq, gitleaks.
 # Run: ./checks.sh <trace_guid> [feature file or dir ...]   (default: every specs/features/<service>/*.feature)
-# Structure is checked line-wise (Gherkin is line-oriented); executing the scenarios is a later block (cucumber-scala).
+# Structure is checked line-wise (Gherkin is line-oriented); the cucumber-scala codec and step definitions are checked with sbt.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 FEATURES=specs/features
@@ -75,4 +75,30 @@ function test_spec_and_contract_agree_on_operations() {
 
 function test_no_secrets_in_specs() {
   assert_equals 0 "$(gitleaks detect --no-git --source "$FEATURES" >/dev/null 2>&1; echo $?)" "gitleaks must find no secrets in $FEATURES/"
+}
+
+# Executable spec: templates installed unchanged, dependency declared, step definitions exist and compile, codec spec passes.
+TPL=.github/plugins/building-blocks/skills/building-block-behavior-spec/templates
+DEST=src/test/scala/com/bjhartin/testing/cucumber
+STEPS=src/test/scala/com/bjhartin/specs
+
+function test_cucumber_templates_are_installed_unchanged() {
+  local bad="" f
+  for f in CucumberCodec.scala CucumberCodecSpec.scala; do
+    cmp -s "$TPL/$f" "$DEST/$f" || bad="$bad $DEST/$f differs from or is missing vs template;"
+  done
+  assert_equals "" "$bad" "Copy templates/CucumberCodec*.scala unchanged; add generators via Interpolator.create(extra)"
+}
+
+function test_cucumber_dependency_is_declared() {
+  assert_equals 0 "$(grep -qE '"io.cucumber"[[:space:]]+%%[[:space:]]+"cucumber-scala"' build.sbt; echo $?)" "build.sbt must declare io.cucumber %% cucumber-scala in Test"
+}
+
+function test_step_definitions_exist() {
+  assert_not_equals 0 "$(grep -rlE 'extends .*(ScalaDsl|EN)\b' "$STEPS" 2>/dev/null | wc -l)" "Expected a step definition class (extends ScalaDsl with EN) under $STEPS/"
+}
+
+function test_steps_compile_and_codec_spec_passes() {
+  local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch 'testOnly *CucumberCodecSpec' 2>&1); rc=$?
+  assert_equals 0 "$rc" "sbt Test/compile (tpolecat + WartRemover) and CucumberCodecSpec must pass; see: $(echo "$out" | grep -E 'error|FAILED' | head -5)"
 }

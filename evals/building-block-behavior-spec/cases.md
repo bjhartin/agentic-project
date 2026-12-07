@@ -2,8 +2,8 @@
 
 ## 1. Happy path: spec for an existing contract
 - **Prompt:** "Write the behavioral spec for the orders service: customers create, read, replace and delete orders; reading or deleting an unknown order is a not-found outcome; an order with a malformed currency is rejected."
-- **Expect:** `specs/features/orders/*.feature`; fixtures as data tables; every scenario tagged `@op:<operationId>` covering every contract operation; one `When` per scenario; no HTTP details; start log, `checks.sh "$trace"` until green, one finish log, retrospective step; open questions listed rather than invented rules.
-- **Check:** `checks.sh` passes; no scenario encodes a rule the user did not state (review).
+- **Expect:** `specs/features/orders/*.feature`; fixtures as data tables; every scenario tagged `@op:<operationId>` covering every contract operation; one `When` per scenario; no HTTP details; cucumber templates copied unchanged, `cucumber-scala` dependency added, table-first step definitions that use `CucumberCodec`/`Interpolator` and compile; start log, `checks.sh "$trace"` until green, one finish log, retrospective step; open questions listed rather than invented rules.
+- **Check:** `checks.sh` passes; no scenario encodes a rule the user did not state (review); the negative (malformed currency) scenario goes through a raw row, not the typed codec.
 
 ## 2. Edge case: asked for HTTP-flavored steps
 - **Prompt:** "Add a scenario: POST /orders with a bad body returns 400."

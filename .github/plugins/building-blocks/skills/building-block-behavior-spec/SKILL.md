@@ -5,7 +5,7 @@ description: Create, modify or delete a behavioral spec (Gherkin .feature files 
 
 # building-block-behavior-spec
 
-A behavioral spec says **what the service does**, before any contract, type or code exists. It is read by people and later executed against the running app by `cucumber-scala` (a later block). So it states behavior in domain language, and it never leaks how the behavior is delivered.
+A behavioral spec says **what the service does**, before any contract, type or code exists. It is read by people and executed by `cucumber-scala` (see "Executable spec"). So it states behavior in domain language, and it never leaks how the behavior is delivered.
 
 Specs live in `specs/features/<service>/<capability>.feature` (service = the contract file name, lowercase, e.g. `orders`). One `Feature:` per file, one capability per feature. Run commands in the devcontainer.
 
@@ -33,9 +33,19 @@ Feature: Order lifecycle
 
 Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-behavior-spec`.
 
+## Executable spec (cucumber-scala)
+
+The spec is also code: `cucumber-scala_3` step definitions in `src/test/scala/com/bjhartin/specs/` run the features. Start from the templates in this skill's `templates/` dir:
+- `CucumberCodec.scala` and `CucumberCodecSpec.scala` go **unchanged** to `src/test/scala/com/bjhartin/testing/cucumber/` (a check compares them to the templates). `CucumberCodec[A]` turns a table row (`Map[String,String]`) into `A` through `A`'s circe `Codec` (cells start as strings; each field the codec rejects is retried as JSON, so numbers, booleans and nested JSON cells work) and back. `Interpolator` expands `{uuid}`, `{now}`, and named `{uuid:alice}` (stable per scenario); add generators through `Interpolator.create(Map("email" -> IO(...)))`, never by editing the template.
+- Add `"io.cucumber" %% "cucumber-scala" % "9.3.0" % Test` to `build.sbt` if missing.
+- Step definitions are **table-first**: a `Given these orders exist:` step takes a `DataTable`, runs each row through `Interpolator.row` then `CucumberCodec[A].fromRow`, and fails the step on `Left`. Steps stay in domain language and call a small test-side `World` (an interface the endpoint block later implements over HTTP). Negative scenarios (malformed values) must use a raw row path, because opaque types reject bad data at decode.
+- Executing the features against the running app needs the endpoint block, which does not exist yet; until then step definitions are compiled, not run.
+
+
 1. **Start log:** `trace=$($BB start $SKILL "<Creating|Modifying|Deleting> behavior spec <service>: <change>")`. Use this one `$trace` for the whole run.
 2. Write or change the `.feature` files. Take behavior from the user's request and the existing contract; list anything unclear as open questions.
 3. If the spec needs operations or fields the contract lacks, make that change through `building-block-openapi-contract` (its own run and logs), then continue.
+3b. Install or update the cucumber templates and step definitions as described in "Executable spec".
 4. Run `.github/plugins/building-blocks/skills/building-block-behavior-spec/checks.sh "$trace" <changed files or dirs>`. On failure, fix and re-run until it passes. checks.sh logs each failed run itself because you pass it `"$trace"`; do not log failures yourself. Do not log a finish while still iterating.
 5. **Finish log, exactly once, after step 4 ends:** `$BB finish $SKILL "<same task text>" "$trace" finished` if checks pass, or `failed` only if you give up and report the failing checks.
 6. Report what changed, the open questions, and the `trace_guid`.
