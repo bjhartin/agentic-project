@@ -17,3 +17,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Copy review skill into a scanned directory
+        run: |
+          mkdir -p .agents/skills
+          cp -r .github/plugins/review/skills/no-mutable-state .agents/skills/
