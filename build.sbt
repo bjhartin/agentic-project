@@ -22,6 +22,14 @@ def openApiSettings(templates: String) = Seq(
   openApiGenerateModelTests := SettingDisabled
 )
 
+// Runs the generator, then formats its output with the project scalafmt config (best effort) so it reads like hand-written code.
+def generatedSources(config: Configuration, generate: TaskKey[Seq[File]]) = Def.task {
+  generate.value
+  val dir = (config / sourceManaged).value / "src" / "main" / "scala"
+  scala.sys.process.Process(Seq("scalafmt", "--non-interactive", "--config", ".scalafmt.conf", dir.getPath)).!(scala.sys.process.ProcessLogger(_ => ()))
+  (dir ** "*.scala").get
+}
+
 lazy val root = (project in file("."))
   .enablePlugins(OpenApiGeneratorPlugin)
   .settings(
@@ -42,12 +50,6 @@ lazy val root = (project in file("."))
     run / fork := true,
     inConfig(Compile)(OpenApiGeneratorPlugin.projectSettings ++ openApiSettings("models")),
     inConfig(Test)(OpenApiGeneratorPlugin.projectSettings ++ openApiSettings("arbitraries")),
-    Compile / sourceGenerators += Def.task {
-      (Compile / openApiGenerate).value
-      ((Compile / sourceManaged).value / "src" / "main" / "scala" ** "*.scala").get
-    }.taskValue,
-    Test / sourceGenerators += Def.task {
-      (Test / openApiGenerate).value
-      ((Test / sourceManaged).value / "src" / "main" / "scala" ** "*.scala").get
-    }.taskValue
+    Compile / sourceGenerators += generatedSources(Compile, Compile / openApiGenerate).taskValue,
+    Test / sourceGenerators += generatedSources(Test, Test / openApiGenerate).taskValue
   )
