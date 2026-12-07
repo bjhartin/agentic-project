@@ -9,6 +9,7 @@
   },
   "enabledPlugins": {
     "skill-authoring@bjhartin-agentic": true,
-    "building-blocks@bjhartin-agentic": true
+    "building-blocks@bjhartin-agentic": true,
+    "review@bjhartin-agentic": true
   }
 }

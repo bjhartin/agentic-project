@@ -17,6 +17,11 @@
       "name": "building-blocks",
       "source": "./.github/plugins/building-blocks",
       "description": "Building-block skills that create, modify or delete foundational software pieces"
+    },
+    {
+      "name": "review",
+      "source": "./.github/plugins/review",
+      "description": "Pull request review skills (experimental)"
     }
   ]
 }

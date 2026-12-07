@@ -1,0 +1,6 @@
+{
+  "name": "review",
+  "description": "Pull request review skills (experimental: proving that cloud code review loads marketplace plugins)",
+  "version": "0.1.0",
+  "skills": "skills/"
+}
