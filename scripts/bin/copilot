@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Wrapper that shadows the real `copilot` on PATH (see devcontainer.json remoteEnv PATH). It reads the repo's gitignored
+# .env at every start, sets GH_TOKEN and the OTel export to Datadog, then runs the real Copilot CLI. Restarting Copilot
+# (not the container) is enough to pick up a changed key.
+set -euo pipefail
+root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
+
+# Host login token (written by scripts/dev.sh from `gh auth token`) so Copilot needs no in-container login.
+if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && [ -s "$root/secrets/gh_token" ]; then
+  GH_TOKEN=$(cat "$root/secrets/gh_token"); export GH_TOKEN
+fi
+
+self_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+real=$(PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$self_dir" | paste -sd:) command -v copilot) \
+  || { echo "copilot wrapper: real copilot not found on PATH" >&2; exit 127; }
+
+if [ -n "${DD_API_KEY:-}" ]; then
+  site=${DD_SITE:-datadoghq.com}
+  user=${BB_USER:-$(git config user.name 2>/dev/null || echo unknown)}
+  export COPILOT_OTEL_ENABLED=true OTEL_SERVICE_NAME=copilot-cli \
+    "OTEL_RESOURCE_ATTRIBUTES=bb.user=$user,bb.repo=agentic-project,deployment.environment=dev" \
+    OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
+    "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://otlp.$site/v1/traces" \
+    "OTEL_EXPORTER_OTLP_TRACES_HEADERS=dd-api-key=$DD_API_KEY,dd-otel-span-mapping={span_name_as_resource_name: true},compute_stats=true" \
+    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=https://otlp.$site/v1/metrics" \
+    "OTEL_EXPORTER_OTLP_METRICS_HEADERS=dd-api-key=$DD_API_KEY"
+fi
+exec "$real" "$@"

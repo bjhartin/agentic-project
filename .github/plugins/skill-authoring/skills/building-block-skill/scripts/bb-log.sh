@@ -6,7 +6,7 @@
 # Statuses: started, verification-failed, finished, failed.
 # Measures (numeric, for percentiles): verification-failed lines carry `attempt` (1, 2, ...) and `elapsed_ms` since start;
 # the finish line carries `duration_ms` (start to finish) and `loops` (number of failed verifications).
-# Env: BB_USER (human user; set by scripts/dev.sh), BB_SESSION (joins OTel spans), DD_API_KEY (required), DD_SITE (default datadoghq.com),
+# Env: BB_USER (default: git user.name), BB_SESSION (optional; joins OTel spans), DD_API_KEY (required; read from the repo .env at call time), DD_SITE (default datadoghq.com),
 #      PRODUCT (default: repo name), BB_STATE_DIR (default /tmp).
 # Fast by design: only the state files are written inline; git/gh lookups and the HTTP call run detached, so the skill never waits on
 # them. Delivery problems are appended to $BB_STATE_DIR/bb-log.errors and never block the skill.
@@ -15,6 +15,8 @@ state=${BB_STATE_DIR:-/tmp}
 
 if [ "${1:-}" = __emit ]; then
   # Detached half: resolve repo metadata (PR cached per trace), build the payload and send it.
+  # Secrets are read from the repo's gitignored .env on every call, so rotating a key needs no restart.
+  env_file="$(git rev-parse --show-toplevel 2>/dev/null)/.env"; if [ -f "$env_file" ]; then set -a; . "$env_file"; set +a; fi
   pr_file="$state/bb-$BB_E_TRACE.pr"
   repo=$(basename "$(git remote get-url origin 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null)" .git)
   branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)

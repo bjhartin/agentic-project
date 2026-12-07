@@ -5,14 +5,10 @@
   },
   "containerEnv": {
     "AWS_PROFILE": "${localEnv:AWS_PROFILE}",
-    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}",
-    "DD_SITE": "${localEnv:DD_SITE:datadoghq.com}"
+    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}"
   },
   "remoteEnv": {
-    "GH_TOKEN": "${localEnv:GH_TOKEN}",
-    "DD_API_KEY": "${localEnv:DD_API_KEY}",
-    "DD_APP_KEY": "${localEnv:DD_APP_KEY}",
-    "BB_USER": "${localEnv:BB_USER}"
+    "PATH": "${containerWorkspaceFolder}/scripts/bin:${containerEnv:PATH}"
   },
   "mounts": [
     "source=${localEnv:HOME}/.aws,target=/root/.aws,type=bind,readonly"
