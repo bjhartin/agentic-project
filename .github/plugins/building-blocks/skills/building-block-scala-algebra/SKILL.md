@@ -20,6 +20,35 @@ An **algebra** is what the outside world's `A => F[B]` calls become inside the t
 - Tests: `<Service>ServiceSpec` in `src/test/scala/com/bjhartin/<service>/` (scalatest `AsyncFreeSpec` + `AsyncIOSpec`, in-memory repository, generated `Arbitraries`; fakes, not mocks).
 - Purity: no `var`, `null`, `throw`, `return`, casts, mutable collections, or `println` (WartRemover and tpolecat in `build.sbt` enforce most). Shared state uses `Ref`.
 
+## Test pattern (property tests with generated Arbitraries)
+Library gotchas that otherwise cost several compile-fix loops:
+- `PropF` is `org.scalacheck.effect.PropF` (scalacheck-effect). `PropF.forAllF` has no implicit conversion from `F[Boolean]` or `F[Assertion]`; wrap the result with `PropF.boolean[IO]`.
+- End each property body with **one boolean expression** (`a == x && b == y`). Multi-statement `yield` blocks of scalatest assertions fail under tpolecat (discarded `Assertion`).
+- Generated `Arbitraries` come from the contract and know nothing about domain rules (negative totals, arbitrary currency strings). Map them into valid inputs with a `Gen` (`Arbitrary.arbitrary[NewOrder].flatMap(...)`) and test invalid inputs with plain examples.
+- Put this helper once at `src/test/scala/com/bjhartin/testing/PropertyIO.scala` and mix it into every spec (`AsyncFreeSpec with AsyncIOSpec with PropertyIO`). A check compiles this exact block, so keep it compilable:
+
+```scala
+package com.bjhartin.testing
+
+import cats.effect.IO
+import org.scalacheck.{Gen, Test}
+import org.scalacheck.effect.PropF
+import org.scalatest.Assertion
+import org.scalatest.matchers.should.Matchers
+
+trait PropertyIO extends Matchers:
+  def property(prop: PropF[IO]): IO[Assertion] =
+    prop.check().map(result => (result.status == Test.Passed) shouldBe true)
+
+  def forAllIO[A](g: Gen[A])(f: A => IO[Boolean]): PropF[IO] =
+    PropF.forAllF(g)(a => f(a).map(PropF.boolean[IO]))
+
+  def forAllIO[A, B](ga: Gen[A], gb: Gen[B])(f: (A, B) => IO[Boolean]): PropF[IO] =
+    PropF.forAllF(ga, gb)((a, b) => f(a, b).map(PropF.boolean[IO]))
+```
+
+Usage: `"createOrder returns a pending order" in property(forAllIO(validOrder) { n => svc.createOrder(n).map(_.exists(_.status == OrderStatus.Pending)) })`.
+
 Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-scala-algebra`.
 
 1. **Start log:** `trace=$($BB start $SKILL "<Creating|Modifying|Deleting> scala algebra: <change>")`. Use this one `$trace` for the whole run.
