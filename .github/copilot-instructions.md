@@ -26,3 +26,21 @@ We want to minimize the number of languages in this project. Never add a new lan
 
 ## Git workflow
 Always work on a branch (never directly on `main`) and commit small and often, locally; push only when the user says so. Never run bulk-discard commands (`git checkout .`, `git reset --hard`, `git clean`); revert a single file with `git checkout -- <path>`.
+
+## Project overview
+
+A workbench for **self-improving, measured building-block skills** (Scala 3, cats-effect, sbt, AWS, Datadog, Terraform). Repo: `bjhartin/agentic-project` (public).
+
+Layout:
+- `.github/plugin/marketplace.json`, `.github/plugins/` – the skill marketplace (`skill-authoring`: the `building-block-skill` meta skill; `building-blocks`: e.g. `building-block-openapi-contract`). `.github/copilot/settings.json` makes Copilot here use it.
+- `evals/` – per-skill regression suites (`cases.md`, `scores.md`), run when a skill changes. Skill `checks.sh` validate the output of each skill run.
+- `contracts/openapi/` – API contracts, published to GitHub Pages by `.github/workflows/pages.yml`. `src/` – Scala app.
+- `infra/` – Terraform (`datadog/`, `github/` repo settings). `scripts/` – `dev.sh` (host launcher), `bin/copilot` (wrapper that loads `.env`), `dd-search.sh`, `bb-report.sh`. `docs/` – `secrets.md`, `todo.md`.
+
+How we work:
+- Everything through code (IaC, scripts, config); one PR per concern; squash-merge; the user says when to push/merge.
+- Skills are changed only via `building-block-skill`: requirement → check → eval, version bump, CHANGELOG. Never edit a skill ad hoc.
+- Each skill run logs start/finish (time, loops) to Datadog with `scripts/bb-log.sh`; `scripts/bb-report.sh` summarizes.
+- Every building-block skill ends with a retrospective that files improvement proposals as GitHub issues via `scripts/bb-propose.sh` (never asking or waiting). The user approves one by assigning it to Copilot.
+- Use git worktrees under `.worktrees/` (gitignored) when another session is using the main tree.
+- Keep replies brief.
