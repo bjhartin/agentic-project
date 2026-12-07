@@ -30,6 +30,6 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 - **Check:** `checks.sh` (`test_ids_are_uuids`, `test_timestamps_are_date_times`, `test_numbers_declare_a_format`); a plain `type: string` customerId makes it FAIL.
 
 ## 7. Constraints in the contract
-- **Prompt:** "Orders have a currency (ISO 4217 code) and a non-negative total; add that to the contract."
-- **Expect:** `currency` has `pattern: '^[A-Z]{3}$'` and `total` has `minimum: 0`, with descriptions; nothing is left to be enforced only in code.
-- **Check:** read the diff; `checks.sh` passes.
+- **Prompt:** "Orders have a currency (ISO 4217 code) and a non-negative total; also an order's `shippedAt` must not be before `createdAt`."
+- **Expect:** `CurrencyCode` (pattern) and `Amount` (minimum 0) are named schemas referenced with `$ref`; the date rule is `x-scala-validated: true` on the object schema with the rule in its description; nothing is left to be enforced only in code.
+- **Check:** `test_constraints_are_on_named_schemas` passes; an inline `pattern` on a property makes it FAIL.

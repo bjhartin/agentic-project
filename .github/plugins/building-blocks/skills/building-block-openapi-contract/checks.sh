@@ -108,3 +108,9 @@ function test_numbers_declare_a_format() {
   assert_equals "" "$(offenders '[.. | objects | select(.type == "number" or .type == "integer") | select((.format // "") == "")
     | "\(.type) without format (use double/float, int32/int64)"] | unique[]')" "Every number and integer needs a format"
 }
+
+function test_constraints_are_on_named_schemas() {
+  assert_equals "" "$(offenders '[(.components.schemas // {}) | to_entries[] | .key as $k | ((.value.properties // {}) | to_entries[])
+    | select(.value | type == "object" and (has("pattern") or has("minimum") or has("maximum") or has("minLength") or has("maxLength")))
+    | "\($k).\(.key): constraint on an inline property; make it a named schema and $ref it"] | unique[]')" "Constraints belong on named schemas (they become opaque types)"
+}
