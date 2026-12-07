@@ -1,9 +1,6 @@
 // GENERATED from the OpenAPI contract by codegen/openapi/models; do not edit.
 package {{modelPackage}}
 
-import cats.{Eq, Show}
-import io.circe.{Codec, Decoder, Encoder}
-import io.circe.derivation.{Configuration, ConfiguredCodec}
 
 {{#models}}
 {{#model}}
@@ -20,11 +17,11 @@ enum {{classname}}(val value: String) {
 object {{classname}} {
   def fromValue(value: String): Option[{{classname}}] = values.find(_.value == value)
 
-  given Eq[{{classname}}] = Eq.fromUniversalEquals
-  given Show[{{classname}}] = Show.show(_.value)
-  given Codec[{{classname}}] = Codec.from(
-    Decoder.decodeString.emap(s => fromValue(s).toRight(s"Unknown {{classname}}: $s")),
-    Encoder.encodeString.contramap(_.value)
+  given cats.Eq[{{classname}}] = cats.Eq.fromUniversalEquals
+  given cats.Show[{{classname}}] = cats.Show.show(_.value)
+  given io.circe.Codec[{{classname}}] = io.circe.Codec.from(
+    io.circe.Decoder.decodeString.emap(s => fromValue(s).toRight(s"Unknown {{classname}}: $s")),
+    io.circe.Encoder.encodeString.contramap(_.value)
   )
 }
 {{/isEnum}}
@@ -43,14 +40,14 @@ object {{classname}} {
     "{{name}}" -> "{{baseName}}"{{^-last}},{{/-last}}
 {{/vars}}
   )
-  private given Configuration =
-    Configuration.default.withDefaults.withTransformMemberNames(n => jsonNames.getOrElse(n, n))
+  private given io.circe.derivation.Configuration =
+    io.circe.derivation.Configuration.default.withDefaults.withTransformMemberNames(n => jsonNames.getOrElse(n, n))
 
-  given Eq[{{classname}}] = Eq.fromUniversalEquals
-  given Show[{{classname}}] = Show.fromToString
-  given Codec.AsObject[{{classname}}] = {
-    val derived = ConfiguredCodec.derived[{{classname}}]
-    Codec.AsObject.from(derived, derived.mapJsonObject(_.filter(!_._2.isNull)))
+  given cats.Eq[{{classname}}] = cats.Eq.fromUniversalEquals
+  given cats.Show[{{classname}}] = cats.Show.fromToString
+  given io.circe.Codec.AsObject[{{classname}}] = {
+    val derived = io.circe.derivation.ConfiguredCodec.derived[{{classname}}]
+    io.circe.Codec.AsObject.from(derived, derived.mapJsonObject(_.filter(!_._2.isNull)))
   }
 }
 {{/isEnum}}

@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.1.0
+## 0.1.1
+- Documented packaging and naming conventions in SKILL.md.
+
+
 - New skill. Generates Scala 3 models, circe `ConfiguredCodec`s, `cats.Eq`/`Show`, enums and ScalaCheck Arbitraries (plus a round-trip property test per model) from OpenAPI at build time.
 - Requirement -> check -> eval:
   - generated sources compile -> `test_generated_sources_compile` -> eval case 1

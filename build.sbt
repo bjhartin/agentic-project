@@ -2,7 +2,9 @@ ThisBuild / scalaVersion := "3.3.4"
 ThisBuild / organization := "com.bjhartin"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
 
-ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all", "-Wvalue-discard")
+// sbt-tpolecat supplies the scalac flags (fatal warnings when SBT_TPOLECAT_CI=true, as in checks.sh).
+// WartRemover bans the impure/unsafe constructs; generated sources are excluded.
+ThisBuild / wartremoverErrors ++= Seq(Wart.Var, Wart.Null, Wart.Throw, Wart.Return, Wart.AsInstanceOf, Wart.IsInstanceOf, Wart.MutableDataStructures)
 
 // Models and Arbitraries are generated from contracts/openapi/*.yaml at build time (never committed); see codegen/openapi.
 val openApiSpec     = "contracts/openapi/orders.yaml"
@@ -48,6 +50,7 @@ lazy val root = (project in file("."))
       "org.typelevel" %% "munit-cats-effect" % "2.0.0" % Test
     ),
     run / fork := true,
+    wartremoverExcluded += (Compile / sourceManaged).value,
     inConfig(Compile)(OpenApiGeneratorPlugin.projectSettings ++ openApiSettings("models")),
     inConfig(Test)(OpenApiGeneratorPlugin.projectSettings ++ openApiSettings("arbitraries")),
     Compile / sourceGenerators += generatedSources(Compile, Compile / openApiGenerate).taskValue,
