@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+New skill. Requirement -> check -> eval:
+- Specs are Gherkin files under `specs/features/<service>/`, one `Feature:` each -> `test_there_are_feature_files`, `test_each_file_has_one_feature` -> eval 1.
+- One behavior per scenario: exactly one `When`, then at least one `Then`; unique names -> `test_each_scenario_has_one_when_followed_by_a_then`, `test_scenario_names_are_unique_within_a_feature` -> eval 1, 2.
+- Every scenario is tagged `@op:<operationId>`, and the tags and the contract's operations agree in both directions once a contract exists (the spec comes first and drives the contract) -> `test_every_scenario_is_tagged_with_an_operation`, `test_spec_and_contract_agree_on_operations` -> eval 1, 4.
+- Domain language, no HTTP details -> `test_steps_use_domain_language_not_http` -> eval 2.
+- Fixtures are data tables with `{uuid}`, `{now}` and named `{uuid:name}` interpolations; do not invent business rules (open questions instead) -> guidance only, reviewed in evals 1 and 3 (no objective check; interpolation semantics arrive with the cucumber-codec block).
+- No secrets -> `test_no_secrets_in_specs`.

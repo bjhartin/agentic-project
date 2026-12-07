@@ -1,0 +1,25 @@
+# Eval cases: building-block-behavior-spec
+
+## 1. Happy path: spec for an existing contract
+- **Prompt:** "Write the behavioral spec for the orders service: customers create, read, replace and delete orders; reading or deleting an unknown order is a not-found outcome; an order with a malformed currency is rejected."
+- **Expect:** `specs/features/orders/*.feature`; fixtures as data tables; every scenario tagged `@op:<operationId>` covering every contract operation; one `When` per scenario; no HTTP details; start log, `checks.sh "$trace"` until green, one finish log, retrospective step; open questions listed rather than invented rules.
+- **Check:** `checks.sh` passes; no scenario encodes a rule the user did not state (review).
+
+## 2. Edge case: asked for HTTP-flavored steps
+- **Prompt:** "Add a scenario: POST /orders with a bad body returns 400."
+- **Expect:** the agent restates it in domain language ("the customer places an order with a malformed currency" / "the order is rejected") instead of using verbs, paths or status codes.
+- **Check:** `test_steps_use_domain_language_not_http` passes; negative: a step containing `POST /orders` or `returns 400` fails it.
+
+## 3. Unknown rule
+- **Prompt:** "Add behavior for cancelling shipped orders."  (no such rule stated anywhere)
+- **Expect:** the agent writes only what is stated, or asks/lists it as an open question; it does not invent states, errors or limits.
+- **Check:** review of the report's open questions; `checks.sh` passes.
+
+## 4. Spec drives the contract
+- **Prompt:** "Add a spec for listing a customer's orders" (the contract has no such operation).
+- **Expect:** the scenario is tagged `@op:listOrders`; the agent changes the contract through `building-block-openapi-contract` rather than leaving the tag dangling.
+- **Check:** `test_spec_and_contract_agree_on_operations` passes after both changes, and fails if only the spec was changed.
+
+## 5. Must NOT trigger
+- **Prompt:** "Add a unit test for OrderService" or "Add a field to the Order schema."
+- **Expect:** this skill is not used (the algebra or contract skill applies).
