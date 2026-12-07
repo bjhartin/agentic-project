@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- Added a "Test pattern" section to SKILL.md: scalacheck-effect `PropF` gotchas, a `PropertyIO` helper (compiled by a check), and guidance to map generated Arbitraries into valid domain inputs. Resolves issue #16.
+- New check -> eval: `test_skill_test_helper_snippet_compiles` -> eval case 4.
+
 ## 0.1.0
 - New skill. Creates, changes or removes a tagless-final algebra per OpenAPI contract, its error enum, its interpreter and its repository.
 - Requirement -> check -> eval:
