@@ -5,7 +5,12 @@ description: Create, modify or delete an OpenAPI contract (endpoints, schemas, p
 
 # building-block-openapi-contract
 
-Work on OpenAPI contracts, crafted at your own discretion. **Be precise with types**, because they become Scala types via `building-block-scala-models`: ids are `type: string, format: uuid` (fields and parameters named `id`, `*Id`), timestamps are `format: date-time` (`*At`) and dates `format: date`, every `number`/`integer` has a format (`double`/`float`, `int32`/`int64`), closed sets are `enum`s (they become Scala enums). Prefer these over bare strings. Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
+Work on OpenAPI contracts, crafted at your own discretion. **Be precise with types**, because they become Scala types via `building-block-scala-models`: ids are `type: string, format: uuid` (fields and parameters named `id`, `*Id`), timestamps are `format: date-time` (`*At`) and dates `format: date`, every `number`/`integer` has a format (`double`/`float`, `int32`/`int64`), closed sets are `enum`s (they become Scala enums). Prefer these over bare strings. **Constraints live in the contract and become types** (parse, don't validate: decoding fails on bad data, so the rest of the code only sees valid values):
+- *Single-field rules* (`pattern`, `minimum`/`maximum`, `minLength`/`maxLength`): give the constrained primitive a **named component schema** (`CurrencyCode: {type: string, pattern: '^[A-Z]{3}$'}`, `Amount: {type: number, format: double, minimum: 0}`) and `$ref` it. Never put these keywords on an inline property. Each named schema becomes an opaque type with a smart constructor in `building-block-scala-models`.
+- *Exactly-one-of / mutually exclusive fields:* `oneOf` (with a `discriminator`), which becomes a sealed ADT.
+- *Other rules over one payload* (e.g. `start <= end`): mark the object schema `x-scala-validated: true` and state the rule in its `description` (readers cannot see the code). The codec then requires a hand-written `Validator[<Schema>]`.
+- *Rules that need state or other data* (already shipped, uniqueness, credit): not in the contract; they are algebra errors (`building-block-scala-algebra`).
+Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
 
 Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-openapi-contract`.
 

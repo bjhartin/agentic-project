@@ -56,3 +56,20 @@ function test_sources_are_formatted() {
 function test_no_secrets_in_sources() {
   assert_equals 0 "$(gitleaks detect --no-git --source src >/dev/null 2>&1; echo $?)" "gitleaks must find no secrets in src/"
 }
+
+# The SKILL.md helper snippet is compiled (not just read) so it cannot rot when library versions change.
+function test_skill_test_helper_snippet_compiles() {
+  local dir=src/test/scala/skillsnippet; mkdir -p "$dir"
+  awk '/^```scala$/{f=1;next} /^```$/{f=0} f' .github/plugins/building-blocks/skills/building-block-scala-algebra/SKILL.md > "$dir/PropertyIO.scala"
+  local out; out=$(SBT_TPOLECAT_CI=true sbt -batch Test/compile 2>&1); local rc=$?
+  rm -rf "$dir"
+  assert_equals 0 "$rc" "The scala block in SKILL.md must compile as a test source: $(echo "$out" | grep -E '\[error\]' | head -5)"
+}
+
+function test_errors_carry_structure_not_lone_strings() {
+  assert_equals "" "$(grep -rnE 'case [A-Za-z]+\([a-z]+: String\)' "$SRC" --include='*Error.scala')" "Error cases need structured data (e.g. Invalid(violations: NonEmptyList[Violation])), not a lone String"
+}
+
+function test_repositories_have_no_blind_save() {
+  assert_equals "" "$(grep -rnE 'def (save|upsert|put)\(' "$SRC" --include='*Repository.scala')" "Use insert/update/remove with explicit semantics, not save/upsert/put"
+}

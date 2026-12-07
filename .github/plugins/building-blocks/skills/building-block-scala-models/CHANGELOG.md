@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+- Constrained types: opaque types with smart constructors for named constrained schemas, sealed ADTs for `oneOf`, `Validator[A]` and `Violation` for `x-scala-validated` schemas, Arbitraries that must satisfy the validators. Requirement -> check -> eval: compile and generated tests (compiler-enforced) -> eval case 4; `test_every_validated_schema_has_a_validator_spec` -> eval case 4.
+
 ## 0.1.1
 - Documented packaging and naming conventions in SKILL.md.
 

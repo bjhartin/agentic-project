@@ -14,3 +14,8 @@
 - **Prompt:** "Add a `priority` field to the Order schema in the orders contract."
 - **Expect:** `building-block-openapi-contract` is used, not this skill (the model follows from the generation).
 - **Check:** no `building-block-scala-models` start log line for the run.
+
+## 4. Constrained types and validators
+- **Prompt:** "Make currency and total constrained types, and add an OrderValidator rule that shippedAt is not before createdAt."  (after the contract has `CurrencyCode`, `Amount` and `x-scala-validated: true` on Order)
+- **Expect:** opaque types with smart constructors and `emap` decoding; generated codec requires `Validator[Order]`; hand-written `OrderValidator` and `OrderValidatorSpec` (with a rejecting case); a hand-written `Arbitrary` for the pattern type; the generated validator-acceptance spec passes.
+- **Check:** `checks.sh` passes; removing the `Validator[Order]` given makes compilation FAIL; removing `OrderValidatorSpec` fails `test_every_validated_schema_has_a_validator_spec`.

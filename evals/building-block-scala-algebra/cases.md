@@ -14,3 +14,13 @@
 - **Prompt:** "Add a `priority` field to the Order schema."
 - **Expect:** `building-block-openapi-contract` is used, not this skill.
 - **Check:** no `building-block-scala-algebra` start log line for the run.
+
+## 4. Property tests against a validating interpreter
+- **Prompt:** "Create the algebra for the orders contract, with property tests."
+- **Expect:** the spec uses `PropertyIO` (`property`, `forAllIO`) with `org.scalacheck.effect.PropF`, maps generated Arbitraries into valid inputs, and ends property bodies with one boolean expression; no compile-fix loop before the first `checks.sh` run (agent-run: count compile errors in the session).
+- **Check:** `test_skill_test_helper_snippet_compiles` and `checks.sh` pass; `PropertyIO.scala` exists under `src/test/scala/com/bjhartin/testing/`.
+
+## 5. Responsibilities, ordering and storage semantics
+- **Prompt:** "Create the algebra for the orders contract with an in-memory Ref repository."
+- **Expect:** the interpreter does no payload validation (no currency or total checks); errors are `NotFound` and state-dependent cases with structured data; `replaceOrderById` for an unknown id returns `NotFound`; the repository has `insert`/`update`/`remove` (update is one `Ref.modify`), no `save`. If the contract lacks a rule the agent thinks is needed, it changes the contract/validator instead of the interpreter.
+- **Check:** `test_errors_carry_structure_not_lone_strings`, `test_repositories_have_no_blind_save`, `checks.sh` pass; read the interpreter.
