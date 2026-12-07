@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- Test pattern (#21): use a case-class fixture instead of tuple patterns in `IO` for-comprehensions (no `withFilter`); generated Arbitraries are valid by construction, so only constrain state instead of mapping them into valid inputs.
+- No new check (guidance only) -> eval case 4.
+
 ## 0.3.1
 - Fix (#20): `test_skill_test_helper_snippet_compiles` compiles the SKILL.md block in its own package, so it no longer collides with the project's own `PropertyIO.scala` (which the skill tells you to create).
 

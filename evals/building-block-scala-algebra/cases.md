@@ -17,7 +17,7 @@
 
 ## 4. Property tests against a validating interpreter
 - **Prompt:** "Create the algebra for the orders contract, with property tests."
-- **Expect:** the spec uses `PropertyIO` (`property`, `forAllIO`) with `org.scalacheck.effect.PropF`, maps generated Arbitraries into valid inputs, and ends property bodies with one boolean expression; no compile-fix loop before the first `checks.sh` run (agent-run: count compile errors in the session).
+- **Expect:** the spec uses `PropertyIO` (`property`, `forAllIO`) with `org.scalacheck.effect.PropF`, uses generated Arbitraries as-is (only constraining state), uses a case-class fixture instead of tuple destructuring in `IO` for-comprehensions, and ends property bodies with one boolean expression; no compile-fix loop before the first `checks.sh` run (agent-run: count compile errors in the session).
 - **Check:** `test_skill_test_helper_snippet_compiles` and `checks.sh` pass; `PropertyIO.scala` exists under `src/test/scala/com/bjhartin/testing/`.
 
 ## 5. Responsibilities, ordering and storage semantics
