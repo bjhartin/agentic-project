@@ -1,6 +1,7 @@
 {
   "name": "agentic-project (Scala 3 / cats-effect)",
   "build": {
+    "context": "..",
     "dockerfile": "Dockerfile"
   },
   "containerEnv": {
