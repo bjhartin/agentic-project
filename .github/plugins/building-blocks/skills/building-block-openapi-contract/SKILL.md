@@ -5,7 +5,7 @@ description: Create, modify or delete an OpenAPI contract (endpoints, schemas, p
 
 # building-block-openapi-contract
 
-Work on OpenAPI contracts, crafted at your own discretion. **Be precise with types**, because they become Scala types via `building-block-scala-models`: ids are `type: string, format: uuid` (fields and parameters named `id`, `*Id`), timestamps are `format: date-time` (`*At`) and dates `format: date`, every `number`/`integer` has a format (`double`/`float`, `int32`/`int64`), closed sets are `enum`s (they become Scala enums). Prefer these over bare strings. Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
+Work on OpenAPI contracts, crafted at your own discretion. **Be precise with types**, because they become Scala types via `building-block-scala-models`: ids are `type: string, format: uuid` (fields and parameters named `id`, `*Id`), timestamps are `format: date-time` (`*At`) and dates `format: date`, every `number`/`integer` has a format (`double`/`float`, `int32`/`int64`), closed sets are `enum`s (they become Scala enums). Prefer these over bare strings. **Declare constraints in the contract, not only in code**: `pattern` (e.g. `^[A-Z]{3}$` for an ISO 4217 code), `minimum`/`maximum`, `minLength`/`maxLength`, `minItems`. Anything a client could violate and the service would reject belongs in the schema, so clients, docs and generated tests see it; only rules the schema cannot express (cross-field, state-dependent) stay in the interpreter. Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
 
 Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-openapi-contract`.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- Conventions: structured errors (`Invalid(violations: NonEmptyList[Violation])`, accumulate all), failure order (NotFound, then validation, then state rules), explicit atomic repository methods (no blind save/upsert), interpreter validates only what the contract cannot express.
+- Requirement -> check -> eval: structured errors -> `test_errors_carry_structure_not_lone_strings` -> eval case 5; no blind save -> `test_repositories_have_no_blind_save` -> eval case 5; failure order and contract-first constraints -> none (guidance) -> eval case 5.
+
 ## 0.2.0
 - Added a "Test pattern" section to SKILL.md: scalacheck-effect `PropF` gotchas, a `PropertyIO` helper (compiled by a check), and guidance to map generated Arbitraries into valid domain inputs. Resolves issue #16.
 - New check -> eval: `test_skill_test_helper_snippet_compiles` -> eval case 4.

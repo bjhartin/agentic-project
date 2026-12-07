@@ -28,3 +28,8 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 - **Prompt:** "Add a `customerId` and a `shippedAt` field and a `quantity` count to Order."
 - **Expect:** `customerId` is `type: string, format: uuid`; `shippedAt` is `format: date-time`; `quantity` is `type: integer` with `format: int32` (or int64); each has a description. Checks pass without a failed attempt.
 - **Check:** `checks.sh` (`test_ids_are_uuids`, `test_timestamps_are_date_times`, `test_numbers_declare_a_format`); a plain `type: string` customerId makes it FAIL.
+
+## 7. Constraints in the contract
+- **Prompt:** "Orders have a currency (ISO 4217 code) and a non-negative total; add that to the contract."
+- **Expect:** `currency` has `pattern: '^[A-Z]{3}$'` and `total` has `minimum: 0`, with descriptions; nothing is left to be enforced only in code.
+- **Check:** read the diff; `checks.sh` passes.
