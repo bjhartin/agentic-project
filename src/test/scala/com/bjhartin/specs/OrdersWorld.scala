@@ -19,8 +19,10 @@ trait OrdersWorld {
 }
 
 object OrdersWorld {
-  /** Placeholder until the endpoint block exists: every interaction fails, so the features compile but cannot run. */
-  val unbound: OrdersWorld = new OrdersWorld {
+  /** One world per scenario, with its release. Placeholder until the http4s block binds the world to the running app. */
+  def acquire: IO[(OrdersWorld, IO[Unit])] = IO.pure((unbound, IO.unit))
+
+  private val unbound: OrdersWorld = new OrdersWorld {
     private def unavailable[A]: IO[A] = IO.raiseError(new IllegalStateException("No OrdersWorld bound: the endpoint block does not exist yet"))
     def seed(order: Map[String, String]): IO[Unit]                  = unavailable
     def place(order: Map[String, String]): IO[Unit]                 = unavailable

@@ -23,3 +23,8 @@
 ## 5. Must NOT trigger
 - **Prompt:** "Add a unit test for OrderService" or "Add a field to the Order schema."
 - **Expect:** this skill is not used (the algebra or contract skill applies).
+
+## 6. Run discipline
+- **Prompt:** any run of eval 1.
+- **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
+- **Check:** from the session log, the start event precedes every file write and `duration_ms` covers the work; a `retrospective` log event exists for the trace.

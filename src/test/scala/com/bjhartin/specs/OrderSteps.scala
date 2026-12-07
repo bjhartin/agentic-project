@@ -13,8 +13,10 @@ import scala.jdk.CollectionConverters.*
 final case class SeededOrder(id: String, status: String, total: String, currency: Option[String]) derives Codec.AsObject
 
 class OrderSteps extends ScalaDsl with EN {
-  private val world: OrdersWorld = OrdersWorld.unbound
+  private val (world, release) = OrdersWorld.acquire.unsafeRunSync()
   private val interpolate: Interpolator = Interpolator.create().unsafeRunSync()
+
+  After(release.unsafeRunSync())
 
   private def rows(table: DataTable): List[Map[String, String]] = table.asMaps().asScala.toList.map(_.asScala.toMap)
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+Fixes from the first agent run (trace 628ba943): start log written after the files, `checks.sh` called with an empty trace, retrospective skipped, global world. Requirement -> check -> eval:
+- Run discipline: the start log is the first tool call; start, checks, finish are separate commands; never run `checks.sh` without a real trace -> guidance (run-checks.sh rejects an empty trace) -> eval 6.
+- Retrospective is required and the final message ends with a `Retrospective:` line -> guidance, reviewed in eval 6.
+- Each scenario acquires its own World (`def acquire: IO[(World, IO[Unit])]`) and releases it in an `After` hook; no global world -> `test_world_is_acquired_per_scenario_and_released` -> eval 1.
+
 ## 0.1.0
 New skill. Requirement -> check -> eval:
 - Specs are Gherkin files under `specs/features/<service>/`, one `Feature:` each -> `test_there_are_feature_files`, `test_each_file_has_one_feature` -> eval 1.
