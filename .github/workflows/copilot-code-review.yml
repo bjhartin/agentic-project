@@ -1,0 +1,19 @@
+name: Copilot code review setup steps
+
+# Environment for Copilot code review only (the cloud agent uses copilot-setup-steps.yml).
+# The job must be named copilot-setup-steps or Copilot ignores this file.
+# Review needs no toolchain; the review skills come from the marketplace plugin
+# enabled in .github/copilot/settings.json.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/copilot-code-review.yml"]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
