@@ -7,10 +7,10 @@ description: Create, modify or delete an OpenAPI contract (endpoints, schemas, p
 
 Work on OpenAPI contracts, crafted at your own discretion. Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
 
-Let `BB=plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-openapi-contract`.
+Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-openapi-contract`.
 
 1. **Start log:** `trace=$($BB start $SKILL "<Creating|Modifying|Deleting> contract <service>: <change>")`. Use this one `$trace` for the whole run.
 2. Make the requested change to the contract.
-3. Run `plugins/building-blocks/skills/building-block-openapi-contract/checks.sh "$trace" <changed files>`. On any failure, fix the contract (including pre-existing operations the checks flag) and re-run until it passes. checks.sh logs each failed run itself (verification-failed) because you pass it `"$trace"`; do not log failures yourself. Do not log a finish while still iterating.
+3. Run `.github/plugins/building-blocks/skills/building-block-openapi-contract/checks.sh "$trace" <changed files>`. On any failure, fix the contract (including pre-existing operations the checks flag) and re-run until it passes. checks.sh logs each failed run itself (verification-failed) because you pass it `"$trace"`; do not log failures yourself. Do not log a finish while still iterating.
 4. **Finish log, exactly once, after step 3 ends** (a second finish is refused): `$BB finish $SKILL "<same task text>" "$trace" finished` if checks pass, or `failed` only if you give up and report the failing checks.
 5. Report what changed and the `trace_guid`.
