@@ -18,6 +18,7 @@ Use this to create or change any skill that generates foundational building bloc
 6. **Defines done:** objective acceptance checks that an eval can assert.
 6a. **Datadog run logging (mandatory):** every execution reports to Datadog using `scripts/bb-log.sh` (see below). The skill creates one `trace_guid` when it starts and uses it for all log lines of that run until it finishes; exactly one start and one finish line.
 6b. **Checks script (mandatory):** every building-block skill has exactly one deterministic quality script, `checks.sh`, in its own skill folder next to `SKILL.md` (skills are folders, so no name-prefix scheme is needed). Start from `templates/checks.sh`. It is the single entry point and is a [bashunit](https://bashunit.com) test file (installed in the devcontainer): one `test_*` function per check, colored consistent output, exit 0 only if all pass, no side effects. A test may run other scripts or tools; `checks.sh` is still the only entry point (`./checks.sh <trace_guid> [targets]`). SKILL.md must not duplicate the checks; it only says to run `checks.sh` on the changed targets, fix failures and re-run until it passes (the agentic loop), and only then log finish `ok`. If checks cannot pass, log finish `error` and report the failing lines. When the user supplies checks, add them as tests in `checks.sh`.
+6c. **Retrospective (mandatory):** every building-block skill ends with a retrospective step *after* the finish log (so it is not part of `duration_ms`): the agent reflects on the run and, if it sees ways to make the skill faster or better, files each as a GitHub issue (via `scripts/bb-propose.sh`, in the repo that owns the skills) for the user to approve later by assigning it to Copilot. It never waits for or asks the user anything (the user may be away, or the run may be one step of a larger piece of work), never edits the skill itself, and says "no improvements identified" rather than inventing suggestions. The criteria and procedure live once in `retrospective.md` next to this file; each skill's last step points to it (see "Retrospective contract" below).
 7. **No secrets, no environment assumptions:** use the devcontainer; reference `docs/secrets.md` for credentials.
 8. **Progressive detail:** keep SKILL.md short; put templates and examples in sibling files (`templates/`, `examples/`).
 9. **Evals are mandatory** (see below). A skill without evals is not complete.
@@ -32,6 +33,14 @@ Each building-block skill's SKILL.md must include these steps verbatim (substitu
 - **Last step (also on failure):** `<path>/building-block-skill/scripts/bb-log.sh finish <skill-name> "<task>" "$trace" finished|failed`. Message becomes `Finished: <task>` or `Failed: <task>`. Statuses are `started`, `verification-failed`, `finished`, `failed`.
 
 Every line is structured JSON with fields: `product`, `repo`, `branch`, `PR`, `user`, `skill`, `trace_guid` (plus `message`, `status`, and on verification-failed lines `attempt`, `failing_checks`). `product` defaults to the repo name; override with `PRODUCT`. The script needs `DD_API_KEY` (and `DD_SITE`); a logging failure warns but never blocks the work. The script enforces one start and one finish per run: a second `finish` for the same trace_guid, or a `finish` with an unknown trace_guid, is rejected (exit 4 / 3); nothing may be logged after the finish. If a finish was logged with the wrong status, do not log another; report it in the summary. `user` is the human (`BB_USER`, set by `scripts/dev.sh`), not the container user.
+
+## Retrospective contract
+
+Each building-block skill's SKILL.md must end with this step, after its finish-log step (substituting the path):
+
+- **Retrospective (after the finish log; nothing is logged):** follow `<path>/building-block-skill/retrospective.md`: look back at the run for ways the skill could be faster (redone work, parallelizable steps, unbatched questions, avoidable `verification-failed` loops, slow checks) or better (ambiguous instructions, weak checks, missing eval cases). Propose improvements as GitHub issues with `<path>/building-block-skill/scripts/bb-propose.sh` (list, then file or comment), never wait for or ask the user, and do not edit the skill yourself. If there are none, say `Retrospective: no improvements identified.`
+
+Apply accepted proposals only through this skill (see "Modifying an existing building-block skill").
 
 ## Procedure
 
@@ -63,6 +72,7 @@ Use this path for every change to an existing skill (new requirement, fix, renam
 - [ ] Name starts with `building-block-`; description names create/modify/delete
 - [ ] `checks.sh` in the skill folder, referenced by SKILL.md, `verify-skill.sh` clean
 - [ ] Start/finish `bb-log.sh` steps present, one `trace_guid` per run
+- [ ] Last step is the retrospective (after the finish log), pointing to `retrospective.md`
 - [ ] `evals/<skill-name>/cases.md` has >= 3 cases including a negative
 - [ ] `evals/<skill-name>/scores.md` has a baseline and latest score
 - [ ] Version bumped, `CHANGELOG.md` updated, marketplace entry present

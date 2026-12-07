@@ -38,6 +38,22 @@ function test_checks_require_a_trace_and_log_failures() {
   unset BB_STATE_DIR DD_API_KEY; rm -rf "$t"
 }
 
+function test_propose_files_comments_and_never_blocks() {
+  local P=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-propose.sh t out
+  t=$(mktemp -d); export GH_TOKEN=x BB_ISSUES_REPO=o/r STUB_LOG=$t/calls
+  printf '#!/usr/bin/env bash\necho "$@" >> "$STUB_LOG"\ncase "$1 $2" in "issue list") echo "${STUB_LIST:-[]}";; "issue create") echo https://x/issues/9;; esac\n[ -z "${STUB_FAIL:-}" ]\n' > "$t/gh"; chmod +x "$t/gh"
+  out=$(echo body | PATH="$t:$PATH" $P file building-block-x g1 "Do it faster")
+  assert_equals "filed https://x/issues/9" "$out" "new issue is filed"
+  assert_equals 1 "$(grep -c -- '--repo o/r.*--label skill:building-block-x' "$t/calls")" "issue goes to the owning repo with the skill label"
+  out=$(echo body | STUB_LIST='[{"number":4,"title":"do IT faster"}]' PATH="$t:$PATH" $P file building-block-x g1 "Do it faster")
+  assert_equals "commented #4 (same title already open)" "$out" "same open title gets a comment"
+  out=$(echo body | STUB_FAIL=1 PATH="$t:$PATH" $P file building-block-x g1 "T"); local rc=$?
+  assert_equals 0 "$rc" "gh failure does not fail the run"
+  assert_equals "NOT FILED" "$(echo "$out" | head -1 | cut -c1-9)" "gh failure prints the proposal"
+  echo b | PATH="$t:$PATH" $P file other g1 T >/dev/null 2>&1; assert_equals 2 "$?" "bad skill name is rejected"
+  unset GH_TOKEN BB_ISSUES_REPO STUB_LOG; rm -rf "$t"
+}
+
 function test_log_script_rejects_bad_names() {
   .github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh start not-a-bb-skill x >/dev/null 2>&1
   assert_equals 2 "$?"
