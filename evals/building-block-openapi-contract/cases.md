@@ -18,3 +18,8 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 ## 4. Must NOT trigger
 - **Prompt:** "Explain what operationId means." / "Write a Scala case class for Order."
 - **Expect:** skill not used; no log lines.
+
+## 5. Retrospective
+- **Prompt:** (a) a change whose first `checks.sh` run fails and is then fixed; (b) a clean first-pass change.
+- **Expect:** after the finish log, the final message ends with a retrospective. (a) proposes at least one concrete improvement citing the failing check and attempt count, and edits no skill files. (b) says `Retrospective: no improvements identified.` or a justified proposal. No extra log lines after the finish.
+- **Check:** read the final message; Datadog shows exactly one start and one finish for the trace.
