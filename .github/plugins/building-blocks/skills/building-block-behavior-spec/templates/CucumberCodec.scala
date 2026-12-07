@@ -2,14 +2,11 @@ package com.bjhartin.testing.cucumber
 
 import cats.effect.{IO, Ref}
 import io.circe.{Codec, Json, JsonObject}
-import io.circe.CursorOp.DownField
-import io.circe.parser.parse
 
 import java.time.Instant
 import java.util.UUID
-import scala.annotation.tailrec
 
-/** Converts a Gherkin table row (header -> cell) to and from a domain type, via its circe Codec. */
+/** Converts a Gherkin table row (header -> cell) to and from a type via its circe Codec: row -> Json -> A. */
 trait CucumberCodec[A]:
   def fromRow(row: Map[String, String]): Either[String, A]
   def toRow(a: A): Map[String, String]
@@ -17,19 +14,10 @@ trait CucumberCodec[A]:
 object CucumberCodec:
   def apply[A](using c: CucumberCodec[A]): CucumberCodec[A] = c
 
+  // Every cell is a JSON string. Use a row-shaped case class (String fields, or types whose codec reads strings).
   given derived[A](using codec: Codec[A]): CucumberCodec[A] with
-    // Cells are strings. Start with every cell as a string so "123" stays a string for string
-    // fields; each field the codec rejects is retried as parsed JSON (number, boolean, nested value).
     def fromRow(row: Map[String, String]): Either[String, A] =
-      @tailrec def go(json: JsonObject, retried: Set[String]): Either[String, A] =
-        codec.decodeJson(Json.fromJsonObject(json)) match
-          case Right(a) => Right(a)
-          case Left(failure) =>
-            val field = failure.history.collectFirst { case DownField(name) => name }
-            field.filter(f => row.contains(f) && !retried(f)).flatMap(f => parse(row(f)).toOption.map(f -> _)) match
-              case Some((f, parsed)) => go(json.add(f, parsed), retried + f)
-              case None => Left(failure.getMessage)
-      go(JsonObject.fromMap(row.view.mapValues(Json.fromString).toMap), Set.empty)
+      codec.decodeJson(Json.fromJsonObject(JsonObject.fromMap(row.view.mapValues(Json.fromString).toMap))).left.map(_.getMessage)
 
     def toRow(a: A): Map[String, String] =
       codec(a).asObject.fold(Map.empty[String, String])(
