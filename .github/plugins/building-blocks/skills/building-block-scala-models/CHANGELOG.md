@@ -7,5 +7,4 @@
   - generated round-trip property tests pass -> `test_generated_round_trip_tests_pass` -> eval case 1
   - generated sources are scalafmt-clean -> `test_generated_sources_are_formatted` -> eval case 1
   - nothing generated is committed -> `test_nothing_generated_is_committed` -> eval case 2
-  - ids are `format: uuid` in contracts -> `test_ids_are_uuids` -> eval case 3
   - no secrets in templates -> `test_no_secrets_in_templates` (gitleaks) -> none (generic hygiene)

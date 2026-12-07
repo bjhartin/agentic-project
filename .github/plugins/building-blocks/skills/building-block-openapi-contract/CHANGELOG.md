@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- Typing rules in the contract: ids `format: uuid`, `*At` fields `format: date-time`, every number/integer has a format (SKILL.md states them). Requirement -> check -> eval: `test_ids_are_uuids`, `test_timestamps_are_date_times`, `test_numbers_declare_a_format` -> eval case 6.
+
 ## 0.5.0
 - Added the retrospective step (after the finish log) required by building-block-skill 0.8.0: file speed and quality improvements as GitHub issues via `bb-propose.sh` (never wait for the user, never self-edit). Enforced by `verify-skill.sh` -> eval case 5.
 

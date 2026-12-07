@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Quality gate for building-block-scala-models (bashunit; colored output). Tools: sbt, scalafmt, yq, jq, gitleaks.
-# Run: ./checks.sh <trace_guid> [target ...]   (targets = contract files for the typing lint; default: contracts/openapi/*.y*ml)
+# Quality gate for building-block-scala-models (bashunit; colored output). Tools: sbt, scalafmt, gitleaks.
+# Run: ./checks.sh <trace_guid>
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
-read -r -a targets <<< "${CHECK_TARGETS:-}"
-[ ${#targets[@]} -gt 0 ] || mapfile -t targets < <(ls contracts/openapi/*.y*ml 2>/dev/null)
 GEN=target/scala-3.3.4/src_managed
 OUT=""; RC=0
 
@@ -28,21 +26,6 @@ function test_generated_sources_are_formatted() {
 
 function test_nothing_generated_is_committed() {
   assert_equals "" "$(git ls-files src | xargs -r grep -l '^// GENERATED from the OpenAPI')" "Generated sources must never be committed"
-}
-
-# Typing lives in the templates (format -> type); a plain string id would silently stay a String, so the contract must say uuid.
-function test_ids_are_uuids() {
-  local f errs=""
-  for f in "${targets[@]}"; do
-    errs+=$(yq -o=json "$f" | jq -r --arg f "$f" '
-      def idlike: test("^id$|Id$|_id$");
-      ( [.. | objects | select(has("properties")) | .properties | to_entries[]
-          | select(.key | idlike) | select(.value.type == "string" and (.value.format // "") != "uuid") | "\($f): field \(.key)"]
-      + [.. | objects | select(has("name") and has("in") and has("schema"))
-          | select(.name | idlike) | select(.schema.type == "string" and (.schema.format // "") != "uuid") | "\($f): parameter \(.name)"]
-      ) | unique[]')$'\n'
-  done
-  assert_equals "" "$(echo "$errs" | sed '/^$/d')" "Id fields and parameters must be type: string, format: uuid"
 }
 
 function test_no_secrets_in_templates() {

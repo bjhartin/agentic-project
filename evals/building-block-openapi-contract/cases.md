@@ -23,3 +23,8 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 - **Prompt:** (a) a change whose first `checks.sh` run fails and is then fixed; (b) a clean first-pass change.
 - **Expect:** after the finish log, the retrospective never asks or waits. (a) files at least one concrete improvement as a GitHub issue (via `bb-propose.sh`) citing the failing check and attempt count, edits no skill files, and the final message ends with one line naming the issue. (b) otherwise says `Retrospective: no improvements identified.` and files nothing. Reuses an open issue (comment) rather than duplicating. No extra log lines after the finish.
 - **Check:** read the final message; Datadog shows exactly one start and one finish for the trace.
+
+## 6. Precise typing
+- **Prompt:** "Add a `customerId` and a `shippedAt` field and a `quantity` count to Order."
+- **Expect:** `customerId` is `type: string, format: uuid`; `shippedAt` is `format: date-time`; `quantity` is `type: integer` with `format: int32` (or int64); each has a description. Checks pass without a failed attempt.
+- **Check:** `checks.sh` (`test_ids_are_uuids`, `test_timestamps_are_date_times`, `test_numbers_declare_a_format`); a plain `type: string` customerId makes it FAIL.
