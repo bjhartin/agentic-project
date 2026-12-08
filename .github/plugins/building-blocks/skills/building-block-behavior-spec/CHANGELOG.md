@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+Gap found in the #34 re-run (trace 1097dc71): `checks.sh` passed 13/13 while 4 scenarios were broken, because it only ran `CucumberCodecSpec`. Requirement -> check -> eval:
+- A green run means unit tests and feature tests passed -> `test_unit_tests_pass` (`sbt test`) and `test_feature_tests_pass_once_the_world_is_bound` (cucumber over `specs/features`, once a `*HttpWorld.scala` exists) -> eval 7.
+
 ## 0.1.1
 Fixes from the first agent run (trace 628ba943): start log written after the files, `checks.sh` called with an empty trace, retrospective skipped, global world. Requirement -> check -> eval:
 - Run discipline: the start log is the first tool call; start, checks, finish are separate commands; never run `checks.sh` without a real trace -> guidance (run-checks.sh rejects an empty trace) -> eval 6.
