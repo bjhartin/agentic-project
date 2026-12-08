@@ -27,7 +27,7 @@ class OrderSteps extends ScalaDsl with EN {
 
   Given("""^these orders exist:$""") { (table: DataTable) =>
     run(rows(table).foldLeft(IO.unit) { (acc, row) =>
-      acc *> decode[SeededOrder](row).flatMap(o => world.seed(CucumberCodec[SeededOrder].toRow(o)))
+      acc *> decode[SeededOrder](row).flatMap(o => world.seed(CucumberCodec[SeededOrder].toRow(o).filterNot((_, v) => v == "null")))
     })
   }
 
