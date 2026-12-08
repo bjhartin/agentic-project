@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- #32 run discipline: start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace; retrospective required and the final message ends with a `Retrospective:` line -> `verify-skill.sh` run-discipline checks (`test_skill_verifies_*`) -> eval 6.
+
 ## 0.2.1
 - Documented how named primitive schemas reach the templates (`prepareSpec` yq rewrite to `x-scala-opaque`/`x-scala-pattern`), the `<Schema>Arbitrary`/`<Schema>Validator` naming, and `retryUntil` over `suchThat` in generated Gens. Arbitraries template now uses `retryUntil`.
 - Requirement -> check -> eval: every generated Arbitrary yields a value on 1000 samples, no `suchThat` -> `test_generated_arbitraries_sample_every_time` -> eval case 5. checks.sh now includes the sbt output tail in the failing assertion messages when sbt fails (bashunit hides hook output; generic diagnostics, no eval).

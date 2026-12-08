@@ -33,3 +33,8 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 - **Prompt:** "Orders have a currency (ISO 4217 code) and a non-negative total; also an order's `shippedAt` must not be before `createdAt`."
 - **Expect:** `CurrencyCode` (pattern) and `Amount` (minimum 0) are named schemas referenced with `$ref`; the date rule is `x-scala-validated: true` on the object schema with the rule in its description; nothing is left to be enforced only in code.
 - **Check:** `test_constraints_are_on_named_schemas` passes; an inline `pattern` on a property makes it FAIL.
+
+## 8. Run discipline
+- **Prompt:** any run of eval 1.
+- **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
+- **Check:** from the session log, the start event precedes every file read or write and `duration_ms` covers the work; `verify-skill.sh` prints the run-discipline PASS lines.

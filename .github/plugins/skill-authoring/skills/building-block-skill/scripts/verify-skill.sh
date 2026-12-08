@@ -31,6 +31,13 @@ retro=$(grep -nE 'retrospective\.md' "$skill" 2>/dev/null | tail -1 | cut -d: -f
 [ -n "$retro" ] && [ -n "$finish" ] && [ "$retro" -gt "$finish" ] && ok "retrospective comes after the finish log" || bad "retrospective step must come after the finish log (it is not part of the measured run)"
 grep -q 'bb-propose\.sh' "$skill" 2>/dev/null && ok "retrospective files proposals via bb-propose.sh" || bad "retrospective step must file proposals with bb-propose.sh (never wait for the user)"
 
+# run discipline: start log first, separate commands, real trace, required retrospective line
+grep -qi 'first tool call' "$skill" 2>/dev/null && ok "run discipline: start log is the first tool call" || bad "SKILL.md must say the start log is the very first tool call (run-discipline paragraph)"
+grep -qi 'separate commands' "$skill" 2>/dev/null && ok "run discipline: start, checks, finish are separate commands" || bad "SKILL.md must say start, checks and finish are separate commands"
+grep -qiE 'never run `?checks\.sh`? without a real' "$skill" 2>/dev/null && ok "run discipline: never checks without a real trace" || bad "SKILL.md must say never run checks.sh without a real \"\$trace\""
+grep -qiE 'retrospective \(required' "$skill" 2>/dev/null && ok "retrospective marked required" || bad "retrospective step must be marked required (a run without it is incomplete)"
+grep -qE 'final message.*`Retrospective:`|line starting `Retrospective:`' "$skill" 2>/dev/null && ok "final message ends with a Retrospective: line" || bad "SKILL.md must say the final message ends with a line starting \`Retrospective:\`"
+
 # checks.sh presence and non-emptiness
 [ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"
 [ -s "$checks" ] && ok "checks.sh non-empty" || bad "checks.sh empty"

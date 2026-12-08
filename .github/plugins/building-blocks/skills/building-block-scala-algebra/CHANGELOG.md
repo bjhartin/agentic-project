@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- #32 run discipline: start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace; retrospective required and the final message ends with a `Retrospective:` line -> `verify-skill.sh` run-discipline checks (`test_skill_verifies_*`) -> eval 7.
+
 ## 0.3.2
 - Test pattern (#21): use a case-class fixture instead of tuple patterns in `IO` for-comprehensions (no `withFilter`); generated Arbitraries are valid by construction, so only constrain state instead of mapping them into valid inputs.
 - No new check (guidance only) -> eval case 4.
