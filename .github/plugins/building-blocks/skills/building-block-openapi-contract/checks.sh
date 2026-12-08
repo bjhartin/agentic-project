@@ -6,7 +6,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel
 read -r -a targets <<< "${CHECK_TARGETS:-}"
 [ ${#targets[@]} -gt 0 ] || mapfile -t targets < <(ls contracts/openapi/*.y*ml 2>/dev/null)
 
-VERSION_RE='^[1-9][0-9]*\\.[0-9]+$' # endpoint versions start at 1.0
+VERSION_RE='^[1-9][0-9]*$' # endpoint versions are positive integer majors, starting at 1
 # $ref-aware: shared components stay shared (no need to inline). r resolves a $ref against the document root.
 PRELUDE='. as $root | def r: if type == "object" and has("$ref")
   then (."$ref" | ltrimstr("#/") | split("/") | map(gsub("~1"; "/") | gsub("~0"; "~"))) as $p | ($root | getpath($p)) | r
@@ -74,10 +74,12 @@ function test_operations_request_endpoint_version_header() {
     | [.op.parameters[]? | select(.name == \"endpoint_version\" and .in == \"header\")] as \$h
     | if (\$h | length) != 1 then \"\\(\$i) needs exactly one endpoint_version header parameter\"
       else \$h[0] | (
-        if .required != true then \"\\(\$i) endpoint_version must be required\" else empty end,
+        if .required == true then \"\\(\$i) endpoint_version must be optional (required: false): omitted means the default\" else empty end,
         if (.description // \"\" | length) < 20 then \"\\(\$i) endpoint_version needs a real description\" else empty end,
         if (.schema.enum // []) == [] or ([.schema.enum[] | tostring | test(\"$VERSION_RE\") | not] | any)
-          then \"\\(\$i) endpoint_version schema needs an enum of versions >= 1.0 (like 1.0)\" else empty end) end")" "Every operation must request a well-described, required endpoint_version header (versions start at 1.0)"
+          then \"\\(\$i) endpoint_version schema needs an enum of integer major versions (like \\\"1\\\")\"
+        elif ((.schema.default // \"\" | tostring) as \$d | [.schema.enum[] | tostring] | index(\$d)) == null
+          then \"\\(\$i) endpoint_version schema needs a default that is one of the enum versions\" else empty end) end")" "Every operation must accept an optional, well-described endpoint_version header (integer major, with a default)"
 }
 
 function test_responses_return_endpoint_version_header() {

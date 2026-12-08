@@ -19,7 +19,7 @@ import org.typelevel.ci.*
   * contracts/openapi/orders.yaml. Every response carries the endpoint_version header.
   */
 final class OrderRoutes[F[_]: Concurrent](service: OrderService[F]) extends Http4sDsl[F] {
-  private val version = Header.Raw(ci"endpoint_version", "1.0")
+  private val version = Header.Raw(ci"endpoint_version", "1")
 
   val routes: HttpRoutes[F] = HttpRoutes
     .of[F] {

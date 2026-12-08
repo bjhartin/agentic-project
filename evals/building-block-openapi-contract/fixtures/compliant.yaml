@@ -22,20 +22,21 @@ paths:
             type: string
         - name: endpoint_version
           in: header
-          required: true
-          description: Version of this endpoint the client is requesting, formatted major.minor.
+          required: false
+          description: Major version of this endpoint the client wants; omitted means the default, 1.
           schema:
             type: string
-            enum: ["1.0"]
+            enum: ["1"]
+            default: "1"
       responses:
         "200":
           description: The order
           headers:
             endpoint_version:
-              description: Version of this endpoint that produced the response, formatted major.minor.
+              description: Major version of this endpoint that produced the response.
               schema:
                 type: string
-                pattern: '^[1-9][0-9]*\.[0-9]+$'
+                pattern: '^[1-9][0-9]*$'
           content:
             application/json:
               schema:
@@ -44,10 +45,10 @@ paths:
           description: Order not found
           headers:
             endpoint_version:
-              description: Version of this endpoint that produced the response, formatted major.minor.
+              description: Major version of this endpoint that produced the response.
               schema:
                 type: string
-                pattern: '^[1-9][0-9]*\.[0-9]+$'
+                pattern: '^[1-9][0-9]*$'
 components:
   schemas:
     Order:

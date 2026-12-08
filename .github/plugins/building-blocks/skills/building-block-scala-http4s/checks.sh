@@ -83,13 +83,24 @@ function smoke() {
   PORT=$port SBT_TPOLECAT_CI=true setsid sbt -batch "runMain $main" > "$log" 2>&1 & pid=$!
   for i in $(seq 1 90); do curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$port/" && break; sleep 2; done
   path=$(yq -r '.paths | to_entries[] | select(.value.get != null and (.key | test("\{"))) | .key' "contracts/openapi/$s.yaml" | head -1 | sed -E 's/\{[^}]+\}/00000000-0000-0000-0000-000000000000/g')
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'endpoint_version: 1.0' "http://127.0.0.1:$port$path")
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'endpoint_version: 1' "http://127.0.0.1:$port$path")
   kill -TERM -- "-$pid" 2>/dev/null
   if [ "$code" != "404" ]; then echo "$s: GET $path on the running app returned '$code', expected 404 (log: $(grep -E 'error|Exception' "$log" | head -3));"; fi
   rm -f "$log"
 }
 function test_the_app_runs_locally_and_answers() {
   assert_equals "" "$(each_service smoke)" "The app must start and answer over HTTP"
+}
+
+function test_a_request_without_endpoint_version_is_served() {
+  local s bad=""; for s in "${SERVICES[@]}"; do grep -q 'without endpoint_version' "$TST/$s"/http/*Spec.scala 2>/dev/null || bad="$bad $s: no routes test named 'without endpoint_version' (no header means the default version);"; done
+  assert_equals "" "$bad" "A request without endpoint_version must be served with the default version, never rejected"
+}
+
+# The behavior spec runs against the real app over HTTP (the world binding), not only compiled.
+function test_cucumber_features_pass_against_the_app() {
+  local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch 'Test/runMain io.cucumber.core.cli.Main --glue com.bjhartin.specs --plugin summary specs/features' 2>&1); rc=$?
+  assert_equals 0 "$rc" "cucumber features must pass against the running app; see: $(echo "$out" | grep -E 'Failed|failed|error|Undefined|No OrdersWorld' | head -5)"
 }
 
 function test_no_secrets_in_http_code() {

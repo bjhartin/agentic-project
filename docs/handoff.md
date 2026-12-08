@@ -31,7 +31,7 @@ Run checks: `run-checks.sh` needs a trace GUID. In a worktree git fails inside t
 
 ## Skill chain
 The approach and rationale are in `docs/approach.md`.
-0. behavior spec (Gherkin, new; drives the contract; later executed with cucumber-scala, tables over hidden steps, a small `CucumberCodec` typeclass derived from circe plus `{uuid}`/`{now}` interpolation) 1. contract (done) 2. models/codecs/Arbitraries (done) 3. algebra (done) 4. fake 5. http4s endpoint (routing, error to status mapping, multi-version middleware deferred) 6. property tests.
+0. behavior spec (Gherkin, new; drives the contract; later executed with cucumber-scala, tables over hidden steps, a small `CucumberCodec` typeclass derived from circe plus `{uuid}`/`{now}` interpolation) 1. contract (done) 2. models/codecs/Arbitraries (done) 3. algebra (done) 4. fake 5. http4s endpoint (`building-block-scala-http4s`: routing, error to status mapping, the in-memory fake wired in the app, the cucumber world over HTTP; endpoint versions are integer majors, omitted header = default) 6. property tests.
 
 ## Open items
 - Plugins are not yet portable: SKILL.md scripts use repo-relative paths, and `codegen/` templates and `build.sbt` wiring live outside the plugins.

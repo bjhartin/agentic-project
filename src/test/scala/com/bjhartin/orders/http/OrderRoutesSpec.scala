@@ -88,8 +88,15 @@ class OrderRoutesSpec extends AsyncFreeSpec with AsyncIOSpec {
 
     "every response carries the endpoint_version header" in {
       setup.flatMap(_.call(Request[IO](Method.GET, orderUri(UUID.randomUUID())))).map(r =>
-        assert(r.headers.get(ci"endpoint_version").exists(_.head.value == "1.0"))
+        assert(r.headers.get(ci"endpoint_version").exists(_.head.value == "1"))
       )
+    }
+
+    "a request without endpoint_version is served with the default version" in {
+      for {
+        fx <- setup
+        res <- fx.call(post(newOrder))
+      } yield assert(res.status == Status.Created && res.headers.get(ci"endpoint_version").exists(_.head.value == "1"))
     }
   }
 }
