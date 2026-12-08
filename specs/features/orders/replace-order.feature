@@ -26,3 +26,13 @@ Feature: Replacing orders
       | total | currency |
       | 20.00 | euro     |
     Then the order is rejected
+
+  @op:replaceOrderById
+  Scenario: Replacing an order that has already shipped is refused
+    Given these orders exist:
+      | id        | status  | total | currency | shippedAt |
+      | {uuid:o1} | shipped | 12.50 | USD      | {now}     |
+    When the customer replaces order {uuid:o1}:
+      | total | currency |
+      | 20.00 | EUR      |
+    Then the order is already shipped

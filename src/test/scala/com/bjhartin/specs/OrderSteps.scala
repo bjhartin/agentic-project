@@ -12,8 +12,13 @@ import scala.jdk.CollectionConverters.*
 /** Row shapes for the tables; cells are strings, so a malformed value reaches the service
   * unchanged.
   */
-final case class SeededOrder(id: String, status: String, total: String, currency: Option[String])
-    derives Codec.AsObject
+final case class SeededOrder(
+    id: String,
+    status: String,
+    total: String,
+    currency: Option[String],
+    shippedAt: Option[String]
+) derives Codec.AsObject
 
 class OrderSteps extends ScalaDsl with EN {
   private val (world, release) = OrdersWorld.acquire.unsafeRunSync()
@@ -73,6 +78,7 @@ class OrderSteps extends ScalaDsl with EN {
   Then("""^the order is deleted$""")(expect(Outcome.Deleted))
   Then("""^the order is not found$""")(expect(Outcome.NotFound))
   Then("""^the order is rejected$""")(expect(Outcome.Rejected))
+  Then("""^the order is already shipped$""")(expect(Outcome.AlreadyShipped))
 
   Then("""^the order has status (\w+)$""") { (status: String) =>
     run(
