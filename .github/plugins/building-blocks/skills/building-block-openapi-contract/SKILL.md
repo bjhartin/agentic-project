@@ -10,6 +10,7 @@ Work on OpenAPI contracts, crafted at your own discretion. **Be precise with typ
 - *Exactly-one-of / mutually exclusive fields:* `oneOf` (with a `discriminator`), which becomes a sealed ADT.
 - *Other rules over one payload* (e.g. `start <= end`): mark the object schema `x-scala-validated: true` and state the rule in its `description` (readers cannot see the code). The codec then requires a hand-written `Validator[<Schema>]`.
 - *Rules that need state or other data* (already shipped, uniqueness, credit): not in the contract; they are algebra errors (`building-block-scala-algebra`).
+- *Endpoint versioning:* every operation takes an optional `endpoint_version` request header and every response returns the version that served it. A version is a **positive integer major** (`"1"`, `"2"`), as a string; only breaking changes bump it (compatible additions and fixes do not, and there are no minor or patch versions). The request header is `required: false` with `schema: {type: string, enum: ["1"], default: "1"}`: a client that omits it gets the default. Changing the default is itself a breaking change. Define both once under `components` and `$ref` them.
 Contracts live in `contracts/openapi/<service>.yaml`. Run commands in the devcontainer.
 
 Let `BB=.github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh` and `SKILL=building-block-openapi-contract`.

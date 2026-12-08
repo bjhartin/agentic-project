@@ -7,3 +7,4 @@
 | 2026-12-07 | 0.7.0 | eval 7 not yet run by an agent | Constraints-in-contract guidance. |
 | 2026-12-07 | 0.7.0 | eval 7: pass (1/1) | Agent run (trace 17571c60): named CurrencyCode/Amount via $ref, shippedAt, x-scala-validated Order with rule in description; checks 12/12 first try, 16s. Gap: finish log never reached Datadog (HTTP 000, detached send has no retry). |
 | 2026-12-08 | 0.7.1 | guidance only; eval 8 not yet run by an agent | #32: run-discipline paragraph, required retrospective line; `verify-skill.sh` clean. |
+| 2026-12-08 | 0.8.0 | checks 12/12; negatives verified (required header, default outside enum); eval 9 not yet run by an agent | Integer-major endpoint versioning with a default. |

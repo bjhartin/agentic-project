@@ -38,3 +38,8 @@ The skill gives minimal guidance; the agent crafts the OpenAPI. Evals therefore 
 - **Prompt:** any run of eval 1.
 - **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
 - **Check:** from the session log, the start event precedes every file read or write and `duration_ms` covers the work; `verify-skill.sh` prints the run-discipline PASS lines.
+
+## 9. Endpoint versioning
+- **Prompt:** "Add GET /orders/{id}" to a contract.
+- **Expect:** the operation takes an optional `endpoint_version` header (`required: false`, enum of integer majors such as `"1"`, `default: "1"`) and every response returns `endpoint_version`; no `major.minor` versions.
+- **Check:** `test_operations_request_endpoint_version_header` passes; negatives: a required header, or a default outside the enum, each FAIL it.

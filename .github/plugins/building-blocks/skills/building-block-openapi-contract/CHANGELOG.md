@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0
+- Simpler endpoint versioning: a version is a positive **integer major** (`"1"`), bumped only for breaking changes (no minor or patch). The `endpoint_version` request header is optional with `default: "1"` (omitted = default); the response header returns the serving major. Requirement -> check -> eval: `test_operations_request_endpoint_version_header` (optional, integer-major enum, default in enum) -> eval 9; the response-header check is unchanged -> eval 9. Fixtures and `orders.yaml` migrated from `major.minor`.
+
 ## 0.7.1
 - #32 run discipline: start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace; retrospective required and the final message ends with a `Retrospective:` line -> `verify-skill.sh` run-discipline checks (`test_skill_verifies_*`) -> eval 8.
 
