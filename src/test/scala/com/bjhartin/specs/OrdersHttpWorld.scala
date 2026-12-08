@@ -67,6 +67,7 @@ object OrdersHttpWorld {
             case (_, 200)           => IO.pure(Outcome.Found)
             case (_, 404)           => IO.pure(Outcome.NotFound)
             case (_, 400)           => IO.pure(Outcome.Rejected)
+            case (_, 409)           => IO.pure(Outcome.AlreadyShipped)
             case (_, other) => IO.raiseError(new IllegalStateException(s"Unexpected status $other"))
           }
         case None => IO.raiseError(new IllegalStateException("No request was made"))

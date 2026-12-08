@@ -4,7 +4,7 @@ import cats.effect.IO
 
 /** What a customer observes after an action. */
 enum Outcome {
-  case Created, Replaced, Deleted, Found, NotFound, Rejected
+  case Created, Replaced, Deleted, Found, NotFound, Rejected, AlreadyShipped
 }
 
 /** Test-side view of the orders service in domain terms. The endpoint block implements it over HTTP. */
