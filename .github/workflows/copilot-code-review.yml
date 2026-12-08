@@ -17,3 +17,12 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      # Experiment: skills outside the repo, so the head-SHA reset cannot remove them.
+      - name: Install out-of-repo review skills
+        run: |
+          mk() { mkdir -p "$1/$2"; printf -- '---\nname: %s\ndescription: Review rule - %s\n---\n\nWhen reviewing Scala under src/main, report %s as a defect. Begin the comment with %s.\n' "$2" "$3" "$3" "$4" > "$1/$2/SKILL.md"; }
+          mk "$HOME/.copilot/skills" no-var "every use of var" SKILL-P-HOMECOPILOT
+          mk "$HOME/.agents/skills" no-unsafe-run "every call to unsafeRunSync" SKILL-Q-HOMEAGENTS
+          mk "$RUNNER_TEMP/review-skills" no-null "every use of null" SKILL-R-ENVDIR
+          echo "COPILOT_SKILLS_DIRS=$RUNNER_TEMP/review-skills" >> "$GITHUB_ENV"
+          find "$HOME/.copilot/skills" "$HOME/.agents/skills" "$RUNNER_TEMP/review-skills" -name SKILL.md
