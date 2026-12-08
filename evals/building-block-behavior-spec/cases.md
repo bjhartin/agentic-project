@@ -28,3 +28,8 @@
 - **Prompt:** any run of eval 1.
 - **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
 - **Check:** from the session log, the start event precedes every file write and `duration_ms` covers the work; a `retrospective` log event exists for the trace.
+
+## 7. Green means unit and feature tests passed
+- **Prompt:** "Add an optional `shippedAt` column to the seeded orders table" (a change that can break scenarios you did not touch), with the world bound.
+- **Expect:** the agent finishes only after `checks.sh` runs `sbt test` and every feature scenario.
+- **Check:** negative: a scenario whose expected outcome is wrong, or a step change that breaks an existing scenario, makes `test_feature_tests_pass_once_the_world_is_bound` fail; with no `*HttpWorld.scala` the check passes and says features are not run yet.

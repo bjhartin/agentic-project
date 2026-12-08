@@ -108,7 +108,16 @@ function test_world_is_acquired_per_scenario_and_released() {
   assert_equals "" "$bad" "Each scenario acquires its own World (new steps instance) and releases it in an After hook; no global world"
 }
 
-function test_steps_compile_and_codec_spec_passes() {
-  local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch 'testOnly *CucumberCodecSpec' 2>&1); rc=$?
-  assert_equals 0 "$rc" "sbt Test/compile (tpolecat + WartRemover) and CucumberCodecSpec must pass; see: $(echo "$out" | grep -E 'error|FAILED' | head -5)"
+function test_unit_tests_pass() {
+  local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch test 2>&1); rc=$?
+  assert_equals 0 "$rc" "sbt test (compile with tpolecat + WartRemover, then every unit test incl. CucumberCodecSpec) must pass; see: $(echo "$out" | grep -E 'error|FAILED' | head -5)"
+}
+
+# Features can only pass once the world is bound to the app (a *HttpWorld.scala exists); before that, steps are compiled, not run.
+function test_feature_tests_pass_once_the_world_is_bound() {
+  if ! ls "$STEPS"/*HttpWorld.scala >/dev/null 2>&1; then
+    assert_equals 0 0 "world not bound yet (no *HttpWorld.scala); features are compiled by test_unit_tests_pass, not run"; return
+  fi
+  local out rc; out=$(SBT_TPOLECAT_CI=true sbt -batch 'Test/runMain io.cucumber.core.cli.Main --glue com.bjhartin.specs --plugin summary specs/features' 2>&1); rc=$?
+  assert_equals 0 "$rc" "every scenario in specs/features must pass; see: $(echo "$out" | grep -E 'Failed|failed|error|Undefined|DecodingFailure' | head -5)"
 }
