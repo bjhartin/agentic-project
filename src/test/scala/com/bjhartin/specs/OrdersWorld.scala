@@ -19,17 +19,6 @@ trait OrdersWorld {
 }
 
 object OrdersWorld {
-  /** One world per scenario, with its release. Placeholder until the http4s block binds the world to the running app. */
-  def acquire: IO[(OrdersWorld, IO[Unit])] = IO.pure((unbound, IO.unit))
-
-  private val unbound: OrdersWorld = new OrdersWorld {
-    private def unavailable[A]: IO[A] = IO.raiseError(new IllegalStateException("No OrdersWorld bound: the endpoint block does not exist yet"))
-    def seed(order: Map[String, String]): IO[Unit]                  = unavailable
-    def place(order: Map[String, String]): IO[Unit]                 = unavailable
-    def read(id: String): IO[Unit]                                  = unavailable
-    def replace(id: String, order: Map[String, String]): IO[Unit]   = unavailable
-    def delete(id: String): IO[Unit]                                = unavailable
-    def outcome: IO[Outcome]                                        = unavailable
-    def status: IO[Option[String]]                                  = unavailable
-  }
+  /** One world per scenario, with its release; bound to the running app over HTTP. */
+  def acquire: IO[(OrdersWorld, IO[Unit])] = OrdersHttpWorld.acquire
 }
