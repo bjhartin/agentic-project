@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+- New standard 6d (#32): every SKILL.md carries the run-discipline paragraph (start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace), and the retrospective step is marked required with a final `Retrospective:` line. Found in behavior-spec run 628ba943.
+- Requirement -> check -> eval: run-discipline paragraph, required retrospective and final line -> five new `verify-skill.sh` checks (flagged per skill by `test_skill_verifies_*`) -> eval case 9. Contract, models and algebra retrofitted (patch bumps).
+
 ## 0.8.1
 - Fix (#23): `bb-log.sh` retries the Datadog POST up to 4 times (`BB_RETRY_DELAY`, default 3s; detached, so no cost to the skill) and logs one error only after the last attempt. Check: `test_log_delivery_retries_transient_failures` (fake curl: fails twice then succeeds; always fails).
 

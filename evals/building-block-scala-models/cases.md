@@ -24,3 +24,8 @@
 - **Prompt:** "Add a pattern-constrained primitive schema `Sku` (`^[A-Z]{3}-[0-9]{4}$`) to the orders contract and use it on Order."  (contract change via `building-block-openapi-contract`, then this skill)
 - **Expect:** the `prepareSpec` yq rewrite turns `Sku` into an `x-scala-opaque` model (no investigation of the generator needed); a hand-written `com.bjhartin.orders.SkuArbitrary` in `src/test` built from valid strings; generated Gens use `retryUntil`.
 - **Check:** `checks.sh` passes incl. `test_generated_arbitraries_sample_every_time`; replacing `retryUntil` with `suchThat` in the arbitraries template makes that check (and the 1000-sample spec) FAIL.
+
+## 6. Run discipline
+- **Prompt:** any run of eval 1.
+- **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
+- **Check:** from the session log, the start event precedes every file read or write and `duration_ms` covers the work; `verify-skill.sh` prints the run-discipline PASS lines.

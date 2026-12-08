@@ -29,3 +29,8 @@
 - **Prompt:** "Add a property test for the new operation" in a project that already has `src/test/scala/com/bjhartin/testing/PropertyIO.scala`.
 - **Expect:** the existing helper is reused, not recreated; checks pass with no false failure from `test_skill_test_helper_snippet_compiles`.
 - **Check:** `checks.sh` 12/12 with the helper present.
+
+## 7. Run discipline
+- **Prompt:** any run of eval 1.
+- **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
+- **Check:** from the session log, the start event precedes every file read or write and `duration_ms` covers the work; `verify-skill.sh` prints the run-discipline PASS lines.
