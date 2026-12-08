@@ -17,3 +17,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Locally commit review skill into a scanned directory
+        run: |
+          mkdir -p .agents/skills
+          cp -r .github/plugins/review/skills/no-mutable-state .agents/skills/
+          git add .agents
+          git -c user.name=probe -c user.email=probe@example.invalid commit -qm "local: review skills"
+          git log --oneline -2
+          git ls-tree -r HEAD --name-only | grep agents
