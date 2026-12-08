@@ -17,14 +17,3 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      # Experiment: does review accept a runner-local commit of skills? Harmless
-      # when the plugin has no skills directory.
-      - name: Locally commit review plugin skills into .agents/skills
-        run: |
-          src=.github/plugins/review/skills
-          [ -d "$src" ] || exit 0
-          mkdir -p .agents/skills
-          cp -r "$src"/. .agents/skills/
-          git add .agents
-          git -c user.name=ci -c user.email=ci@example.invalid commit -qm "local: review skills" || true
-          git ls-tree -r HEAD --name-only | grep '^.agents/' || true
