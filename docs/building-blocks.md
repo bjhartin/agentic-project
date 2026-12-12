@@ -4,20 +4,29 @@ How the building-block skills depend on each other. An arrow `A --> B` means B i
 
 ```mermaid
 flowchart LR
-  spec["behavior-spec<br/>(Gherkin features)"]
-  contract["openapi-contract<br/>(OpenAPI)"]
-  models["scala-models<br/>(generated types, codecs)"]
-  algebra["scala-algebra<br/>(service trait, errors, interpreter)"]
-  http4s["scala-http4s<br/>(routes, app, HTTP world)"]
+  spec["behavior-spec<br/>(docs)"]
+  contract["openapi-contract<br/>(docs)"]
+  models["scala-models<br/>(docs)"]
+  algebra["scala-algebra<br/>(docs)"]
+  http4s["scala-http4s<br/>(docs)"]
 
   contract --> algebra
   contract --> models
   contract --> http4s
   spec --> algebra
+
+  click spec href "building-blocks/behavior-spec.md"
+  click contract href "building-blocks/openapi-contract.md"
+  click models href "building-blocks/scala-models.md"
+  click algebra href "building-blocks/scala-algebra.md"
+  click http4s href "building-blocks/scala-http4s.md"
 ```
+
+GitHub does not make diagram boxes clickable, so the same docs are linked here:
+[behavior-spec](building-blocks/behavior-spec.md) · [openapi-contract](building-blocks/openapi-contract.md) · [scala-models](building-blocks/scala-models.md) · [scala-algebra](building-blocks/scala-algebra.md) · [scala-http4s](building-blocks/scala-http4s.md)
 
 - **contract** is the source of truth for operations, schemas and errors.
 - **behavior-spec** states what the service does in domain language; the algebra implements those rules.
-- **models** and **algebra** and **http4s** all read the contract; `@op:<operationId>` tags tie each scenario to a contract operation.
+- **models**, **algebra** and **http4s** all read the contract; `@op:<operationId>` tags tie each scenario to a contract operation.
 
-Skills live in `.github/plugins/building-blocks/skills/`. See `docs/handoff.md` for the order to run them and `docs/approach.md` for how each is measured.
+Each block doc lists the skill definition, checks, Datadog executions, evals, changelog, PRs and self-improvement issues. PRs carry a `skill:<name>` label; self-improvement issues carry `skill-improvement` and `skill:<name>`. See `docs/handoff.md` for the order to run the skills and `docs/approach.md` for how each is measured.

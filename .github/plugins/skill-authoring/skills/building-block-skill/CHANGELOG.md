@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.0
+- Modify procedure step 6b (#64): PRs that change a skill carry a `skill:<skill-name>` label, so each block doc can list its PRs. Requirement -> check -> eval: no deterministic check (the label lives on GitHub, not in the repo) -> eval case 10, reviewed from the PR.
+
 ## 0.9.0
 - New standard 6d (#32): every SKILL.md carries the run-discipline paragraph (start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace), and the retrospective step is marked required with a final `Retrospective:` line. Found in behavior-spec run 628ba943.
 - Requirement -> check -> eval: run-discipline paragraph, required retrospective and final line -> five new `verify-skill.sh` checks (flagged per skill by `test_skill_verifies_*`) -> eval case 9. Contract, models and algebra retrofitted (patch bumps).
