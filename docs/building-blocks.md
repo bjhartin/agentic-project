@@ -4,11 +4,11 @@ How the building-block skills depend on each other. An arrow `A --> B` means B i
 
 ```mermaid
 flowchart LR
-  spec["behavior-spec<br/>(docs)"]
-  contract["openapi-contract<br/>(docs)"]
-  models["scala-models<br/>(docs)"]
-  algebra["scala-algebra<br/>(docs)"]
-  http4s["scala-http4s<br/>(docs)"]
+  spec["behavior-spec"]
+  contract["openapi-contract"]
+  models["scala-models"]
+  algebra["scala-algebra"]
+  http4s["scala-http4s"]
 
   contract --> algebra
   contract --> models
@@ -26,8 +26,7 @@ flowchart LR
   click http4s href "building-blocks/scala-http4s.md"
 ```
 
-GitHub does not make diagram boxes clickable, so the same docs are linked here:
-[behavior-spec](building-blocks/behavior-spec.md) · [openapi-contract](building-blocks/openapi-contract.md) · [scala-models](building-blocks/scala-models.md) · [scala-algebra](building-blocks/scala-algebra.md) · [scala-http4s](building-blocks/scala-http4s.md)
+Click a box to open that block's doc.
 
 - **contract** is the source of truth for operations, schemas and errors; the spec drives it.
 - **behavior-spec** states what the service does in domain language; the algebra implements those rules.
