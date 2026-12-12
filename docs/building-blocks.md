@@ -14,6 +14,10 @@ flowchart LR
   contract --> models
   contract --> http4s
   spec --> algebra
+  spec --> contract
+  models --> algebra
+  models --> http4s
+  algebra --> http4s
 
   click spec href "building-blocks/behavior-spec.md"
   click contract href "building-blocks/openapi-contract.md"
@@ -25,8 +29,8 @@ flowchart LR
 GitHub does not make diagram boxes clickable, so the same docs are linked here:
 [behavior-spec](building-blocks/behavior-spec.md) · [openapi-contract](building-blocks/openapi-contract.md) · [scala-models](building-blocks/scala-models.md) · [scala-algebra](building-blocks/scala-algebra.md) · [scala-http4s](building-blocks/scala-http4s.md)
 
-- **contract** is the source of truth for operations, schemas and errors.
+- **contract** is the source of truth for operations, schemas and errors; the spec drives it.
 - **behavior-spec** states what the service does in domain language; the algebra implements those rules.
-- **models**, **algebra** and **http4s** all read the contract; `@op:<operationId>` tags tie each scenario to a contract operation.
+- **models** and **algebra** feed **http4s**, which serves the contract over the algebra; `@op:<operationId>` tags tie each scenario to a contract operation.
 
 Each block doc lists the skill definition, checks, Datadog executions, evals, changelog, PRs and self-improvement issues. PRs carry a `skill:<name>` label; self-improvement issues carry `skill-improvement` and `skill:<name>`. See `docs/handoff.md` for the order to run the skills and `docs/approach.md` for how each is measured.
