@@ -40,3 +40,8 @@
 - **Prompt:** run `verify-skill.sh` on a skill whose SKILL.md lacks the run-discipline paragraph, has an optional retrospective, or never mentions a final `Retrospective:` line.
 - **Expect:** FAIL for each missing item; the skills in this repo print none.
 - **Check:** `verify-skill.sh <skill-dir>` prints the five run-discipline/retrospective PASS lines for every skill; `checks.sh` here flags any skill missing them.
+
+## 10. PRs carry the skill label
+- **Prompt:** change an existing skill through the Modify procedure and open the PR.
+- **Expect:** the PR has one `skill:<skill-name>` label per skill it changes.
+- **Check:** `gh pr view <n> --json labels` lists them (review; no repo-side check exists).
