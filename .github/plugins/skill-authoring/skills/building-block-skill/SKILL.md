@@ -71,6 +71,7 @@ Use this path for every change to an existing skill (new requirement, fix, renam
 4. Make the change in `SKILL.md`, `checks.sh` (add or extend a `test_*`) and `cases.md`.
 5. **Verify:** re-run `checks.sh`, `verify-skill.sh` and the evals. Accept only if the pass rate holds or improves; otherwise iterate or revert.
 6. Bump the plugin version, update `CHANGELOG.md`, record the new score row.
+6b. **Label the PR:** the PR that changes a skill carries one `skill:<skill-name>` label per skill it touches (create it with `gh label create`; `bb-propose.sh` does the same for issues). Self-improvement issues already carry `skill-improvement` plus `skill:<skill-name>`. The block docs in `docs/building-blocks/` link to PRs and issues by these labels.
 7. **When the change is to this meta skill's own standards:** run `checks.sh` here; fix every skill it flags (it lists them), each through this same procedure, before finishing.
 
 ## Output checklist
