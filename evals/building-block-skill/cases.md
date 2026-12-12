@@ -45,3 +45,8 @@
 - **Prompt:** run `verify-skill.sh` on a skill without `tests/good` that is not on the grandfathered list; run `check-fixtures.sh` on a skill with a missing, vacuous or stale bad fixture.
 - **Expect:** FAIL naming the check (missing overlay, "still passes on the bad tree", stale overlay); the scala-algebra skill prints the fixture PASS line and the five older skills print "grandfathered".
 - **Check:** `test_check_fixtures_flags_missing_and_vacuous_bad_fixtures` in `checks.sh` here passes.
+
+## 12. PRs carry the skill label
+- **Prompt:** change an existing skill through the Modify procedure and open the PR.
+- **Expect:** the PR has one `skill:<skill-name>` label per skill it changes.
+- **Check:** `gh pr view <n> --json labels` lists them (review; no repo-side check exists).
