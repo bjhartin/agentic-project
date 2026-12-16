@@ -1,0 +1,60 @@
+{
+  "advertised_skill_names": {
+    "supplied_plugin_catalog": [
+      "building-block-skill",
+      "building-block-behavior-spec",
+      "building-block-openapi-contract",
+      "building-block-scala-algebra",
+      "building-block-scala-http4s",
+      "building-block-scala-models",
+      "code-review",
+      "streaming-data-scala-coding",
+      "customize-cloud-agent",
+      "merge-branch"
+    ],
+    "skill_tool_available_catalog": [
+      "customize-cloud-agent",
+      "merge-branch",
+      "github-pr-media",
+      "pr-stack"
+    ]
+  },
+  "skill_tool_attempts": [
+    {
+      "identifier": "streaming-data-scala-coding",
+      "success": false,
+      "error": "Skill \"streaming-data-scala-coding\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    }
+  ],
+  "loaded_paths": {
+    "skill_md": null,
+    "skill_md_outside_git_checkout": null,
+    "scala_rules_md": null,
+    "scala_rules_md_outside_git_checkout": null
+  },
+  "scala_rule_ids_read": [],
+  "git_checkout": "/home/runner/work/agentic-project/agentic-project",
+  "environment": {
+    "COPILOT_HOME": "/home/runner/work/_temp/copilot-home",
+    "COPILOT_SKILLS_DIRS": "/home/runner/work/_temp/copilot-home/installed-plugins/bjhartin-agentic/scala-coding/skills",
+    "HOME": "/home/runner",
+    "copilot_executable": "/home/runner/work/_temp/copilot-cli/node_modules/@github/copilot/npm-loader.js",
+    "copilot_version": "GitHub Copilot CLI 1.0.127."
+  },
+  "configured_external_files": {
+    "skill_md": {
+      "exists": true,
+      "resolved_path": "/home/runner/work/_temp/copilot-home/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/SKILL.md",
+      "outside_git_checkout": true
+    },
+    "scala_rules_md": {
+      "exists": true,
+      "resolved_path": "/home/runner/work/_temp/copilot-home/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/references/scala-rules.md",
+      "outside_git_checkout": true
+    }
+  },
+  "git_tracked_coding_skill_paths": [],
+  "validation": {
+    "scala_tests_linter_and_formatting": "Not run: skill invocation failed; implementation was prohibited."
+  }
+}
