@@ -28,6 +28,32 @@ jobs:
           echo "/usr/lib/jvm/java-21-openjdk-amd64/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/coursier/bin" >> "$GITHUB_PATH"
 
+      - name: Set up Node.js for the native Copilot CLI
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+
+      - name: Prepare the native Copilot CLI outside the checkout
+        run: |
+          npm install --prefix "$RUNNER_TEMP/copilot-cli" --no-audit --no-fund @github/copilot@1.0.127
+          echo "$RUNNER_TEMP/copilot-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "COPILOT_HOME=$RUNNER_TEMP/copilot-home" >> "$GITHUB_ENV"
+
+      - name: Install the declared Scala coding marketplace plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          settings=.github/copilot/settings.json
+          marketplace_repo=$(jq -er '.extraKnownMarketplaces["bjhartin-agentic"].source.repo' "$settings")
+          marketplace_ref=$(jq -er '.extraKnownMarketplaces["bjhartin-agentic"].source.ref' "$settings")
+          jq -e '.enabledPlugins["scala-coding@bjhartin-agentic"] == true' "$settings" > /dev/null
+          copilot plugin marketplace add "$marketplace_repo#$marketplace_ref"
+          copilot plugin install scala-coding@bjhartin-agentic
+          skill_dir="$COPILOT_HOME/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding"
+          test -s "$skill_dir/SKILL.md"
+          test -s "$skill_dir/references/scala-rules.md"
+          git diff --exit-code
+
       - name: Warm the sbt dependency cache
         run: sbt update
 
