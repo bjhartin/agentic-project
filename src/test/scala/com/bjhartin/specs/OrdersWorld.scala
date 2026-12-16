@@ -7,7 +7,9 @@ enum Outcome {
   case Created, Replaced, Deleted, Found, NotFound, Rejected
 }
 
-/** Test-side view of the orders service in domain terms. The endpoint block implements it over HTTP. */
+/** Test-side view of the orders service in domain terms. The endpoint block implements it over
+  * HTTP.
+  */
 trait OrdersWorld {
   def seed(order: Map[String, String]): IO[Unit]
   def place(order: Map[String, String]): IO[Unit]
@@ -19,6 +21,7 @@ trait OrdersWorld {
 }
 
 object OrdersWorld {
+
   /** One world per scenario, with its release; bound to the running app over HTTP. */
   def acquire: IO[(OrdersWorld, IO[Unit])] = OrdersHttpWorld.acquire
 }

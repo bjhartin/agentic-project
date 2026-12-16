@@ -22,6 +22,16 @@
       "name": "review",
       "source": "./.github/plugins/review",
       "description": "Pull request review skills (experimental)"
+    },
+    {
+      "name": "pr-review",
+      "source": "./.github/plugins/pr-review",
+      "description": "Public-safe Scala and Copilot skill review guidance"
+    },
+    {
+      "name": "scala-coding",
+      "source": "./.github/plugins/scala-coding",
+      "description": "Public-safe Scala coding guidance"
     }
   ]
 }
