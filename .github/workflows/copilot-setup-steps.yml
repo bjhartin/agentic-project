@@ -37,7 +37,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/copilot-cli" --no-audit --no-fund @github/copilot@1.0.127
           echo "$RUNNER_TEMP/copilot-cli/node_modules/.bin" >> "$GITHUB_PATH"
-          echo "COPILOT_HOME=$RUNNER_TEMP/copilot-home" >> "$GITHUB_ENV"
+          echo "COPILOT_HOME=$HOME/.copilot" >> "$GITHUB_ENV"
 
       - name: Install the declared Scala coding marketplace plugin
         env:
