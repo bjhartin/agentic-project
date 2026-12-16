@@ -53,6 +53,15 @@ jobs:
           test -s "$skill_dir/SKILL.md"
           test -s "$skill_dir/references/scala-rules.md"
           printf 'COPILOT_SKILLS_DIRS=%s\n' "${skill_dir%/*}" >> "$GITHUB_ENV"
+          personal_skill="$COPILOT_HOME/skills/streaming-data-scala-coding"
+          if [ -e "$personal_skill" ] || [ -L "$personal_skill" ]; then
+            printf 'Refusing to overwrite existing personal skill: %s\n' "$personal_skill" >&2
+            exit 1
+          fi
+          mkdir -p "$personal_skill"
+          ln -s "$skill_dir/SKILL.md" "$personal_skill/SKILL.md"
+          ln -s "$skill_dir/references" "$personal_skill/references"
+          test "$(realpath "$personal_skill/SKILL.md")" = "$skill_dir/SKILL.md"
           git diff --exit-code
 
       - name: Warm the sbt dependency cache
