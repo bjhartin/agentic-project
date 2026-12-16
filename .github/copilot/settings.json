@@ -3,13 +3,15 @@
     "bjhartin-agentic": {
       "source": {
         "source": "github",
-        "repo": "bjhartin/agentic-project"
+        "repo": "bjhartin/agentic-project",
+        "ref": "c91a2620b66e36e0fc1021f06e546d37052aa5c9"
       }
     }
   },
   "enabledPlugins": {
     "skill-authoring@bjhartin-agentic": true,
     "building-blocks@bjhartin-agentic": true,
-    "review@bjhartin-agentic": true
+    "review@bjhartin-agentic": true,
+    "scala-coding@bjhartin-agentic": true
   }
 }
