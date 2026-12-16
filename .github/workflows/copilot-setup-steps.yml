@@ -52,6 +52,7 @@ jobs:
           skill_dir="$COPILOT_HOME/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding"
           test -s "$skill_dir/SKILL.md"
           test -s "$skill_dir/references/scala-rules.md"
+          printf 'COPILOT_SKILLS_DIRS=%s\n' "${skill_dir%/*}" >> "$GITHUB_ENV"
           git diff --exit-code
 
       - name: Warm the sbt dependency cache
