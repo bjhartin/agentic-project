@@ -1,0 +1,50 @@
+lockfile_version: '4'
+apm_version: 0.40.1
+manifest_targets:
+- copilot
+dependencies:
+- repo_url: bjhartin/agentic-project
+  name: streaming-data-scala-coding
+  host: github.com
+  resolved_commit: c91a2620b66e36e0fc1021f06e546d37052aa5c9
+  resolved_ref: c91a2620b66e36e0fc1021f06e546d37052aa5c9
+  version: unknown
+  virtual_path: .github/plugins/scala-coding/skills/streaming-data-scala-coding
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/streaming-data-scala-coding
+  - .agents/skills/streaming-data-scala-coding/SKILL.md
+  - .agents/skills/streaming-data-scala-coding/references/scala-rules.md
+  deployed_file_hashes:
+    .agents/skills/streaming-data-scala-coding/SKILL.md: sha256:a5e9591eee224e627a95f8006c9f04b28c84530699c6188382bda0817dd40377
+    .agents/skills/streaming-data-scala-coding/references/scala-rules.md: sha256:e1486132f783a63c6546e35fb701482a267d676d1d7028e76c22da1ee9e84784
+  content_hash: sha256:b3e700551089971032d9e3ef6d26d534604120a8b64dff5ae8afd95b712b55a0
+deployments:
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/streaming-data-scala-coding
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  active_owner: bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/streaming-data-scala-coding/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  active_owner: bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  content_hash: sha256:a5e9591eee224e627a95f8006c9f04b28c84530699c6188382bda0817dd40377
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/streaming-data-scala-coding/references/scala-rules.md
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  active_owner: bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding
+  content_hash: sha256:e1486132f783a63c6546e35fb701482a267d676d1d7028e76c22da1ee9e84784

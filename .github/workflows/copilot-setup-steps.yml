@@ -1,14 +1,21 @@
 name: Copilot setup steps
 
-# Prepares the Copilot cloud agent's environment. Tool versions live in
-# scripts/install-tools.sh, shared with .devcontainer/Dockerfile.
-# Must be on the default branch for the agent to use it.
+# Shared tool versions live in scripts/install-tools.sh; APM is pinned below.
+# This workflow must be on the default branch for the cloud agent to use it.
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/copilot-setup-steps.yml", "scripts/install-tools.sh"]
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - scripts/install-tools.sh
+      - apm.yml
+      - apm.lock.yaml
   pull_request:
-    paths: [".github/workflows/copilot-setup-steps.yml", "scripts/install-tools.sh"]
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+      - scripts/install-tools.sh
+      - apm.yml
+      - apm.lock.yaml
 
 jobs:
   copilot-setup-steps:
@@ -28,40 +35,29 @@ jobs:
           echo "/usr/lib/jvm/java-21-openjdk-amd64/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/coursier/bin" >> "$GITHUB_PATH"
 
-      - name: Set up Node.js for the native Copilot CLI
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "24"
-
-      - name: Prepare the native Copilot CLI outside the checkout
+      - name: Install pinned APM outside the checkout
         run: |
-          npm install --prefix "$RUNNER_TEMP/copilot-cli" --no-audit --no-fund @github/copilot@1.0.127
-          echo "$RUNNER_TEMP/copilot-cli/node_modules/.bin" >> "$GITHUB_PATH"
-          echo "COPILOT_HOME=$HOME/.copilot" >> "$GITHUB_ENV"
+          apm_root="$RUNNER_TEMP/apm"
+          mkdir -p "$apm_root"
+          curl -fsSL https://github.com/microsoft/apm/releases/download/v0.40.1/apm-linux-x86_64.tar.gz \
+            -o "$apm_root/apm.tar.gz"
+          printf '%s  %s\n' \
+            f5b5004087630ac5be6b038c53cf701861c51312c0c39f478840f439c683a9a7 \
+            "$apm_root/apm.tar.gz" | sha256sum --check
+          tar -xzf "$apm_root/apm.tar.gz" -C "$apm_root"
+          echo "$apm_root/apm-linux-x86_64" >> "$GITHUB_PATH"
 
-      - name: Install the declared Scala coding marketplace plugin
+      - name: Install the declared Scala coding skill with APM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          settings=.github/copilot/settings.json
-          marketplace_repo=$(jq -er '.extraKnownMarketplaces["bjhartin-agentic"].source.repo' "$settings")
-          marketplace_ref=$(jq -er '.extraKnownMarketplaces["bjhartin-agentic"].source.ref' "$settings")
-          jq -e '.enabledPlugins["scala-coding@bjhartin-agentic"] == true' "$settings" > /dev/null
-          copilot plugin marketplace add "$marketplace_repo#$marketplace_ref"
-          copilot plugin install scala-coding@bjhartin-agentic
-          skill_dir="$COPILOT_HOME/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding"
+          printf '%s\n' /apm_modules/ /.agents/skills/streaming-data-scala-coding/ \
+            >> "$(git rev-parse --git-path info/exclude)"
+          apm install --frozen --target copilot
+          skill_dir=.agents/skills/streaming-data-scala-coding
           test -s "$skill_dir/SKILL.md"
           test -s "$skill_dir/references/scala-rules.md"
-          printf 'COPILOT_SKILLS_DIRS=%s\n' "${skill_dir%/*}" >> "$GITHUB_ENV"
-          personal_skill="$COPILOT_HOME/skills/streaming-data-scala-coding"
-          if [ -e "$personal_skill" ] || [ -L "$personal_skill" ]; then
-            printf 'Refusing to overwrite existing personal skill: %s\n' "$personal_skill" >&2
-            exit 1
-          fi
-          mkdir -p "$personal_skill"
-          ln -s "$skill_dir/SKILL.md" "$personal_skill/SKILL.md"
-          ln -s "$skill_dir/references" "$personal_skill/references"
-          test "$(realpath "$personal_skill/SKILL.md")" = "$skill_dir/SKILL.md"
+          sha256sum "$skill_dir/SKILL.md" "$skill_dir/references/scala-rules.md"
           git diff --exit-code
 
       - name: Warm the sbt dependency cache

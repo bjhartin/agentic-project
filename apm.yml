@@ -1,0 +1,7 @@
+name: agentic-project-coding-experiment
+version: 0.1.0
+targets:
+  - copilot
+dependencies:
+  apm:
+    - bjhartin/agentic-project/.github/plugins/scala-coding/skills/streaming-data-scala-coding#c91a2620b66e36e0fc1021f06e546d37052aa5c9
