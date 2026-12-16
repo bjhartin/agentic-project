@@ -20,3 +20,7 @@ secrets/
 !*.tfvars.example
 crash.log
 .bashunit/
+
+
+# APM dependencies
+apm_modules/
