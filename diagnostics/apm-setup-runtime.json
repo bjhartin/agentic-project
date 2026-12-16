@@ -1,0 +1,76 @@
+{
+  "advertised_skill_names": [
+    "customize-cloud-agent",
+    "merge-branch",
+    "streaming-data-scala-coding",
+    "github-pr-media",
+    "pr-stack",
+    "building-block-skill",
+    "building-block-behavior-spec",
+    "building-block-openapi-contract",
+    "building-block-scala-algebra",
+    "building-block-scala-http4s",
+    "building-block-scala-models",
+    "code-review"
+  ],
+  "invocation": {
+    "identifier": "streaming-data-scala-coding",
+    "result": "success",
+    "error": null,
+    "loaded_skill_md": "/home/runner/work/agentic-project/agentic-project/.agents/skills/streaming-data-scala-coding/SKILL.md",
+    "loaded_reference": "/home/runner/work/agentic-project/agentic-project/.agents/skills/streaming-data-scala-coding/references/scala-rules.md",
+    "both_under_apm_generated_project_directory": true
+  },
+  "setup_generated_files": [
+    {
+      "path": ".agents/skills/streaming-data-scala-coding/SKILL.md",
+      "exists": true,
+      "realpath": "/home/runner/work/agentic-project/agentic-project/.agents/skills/streaming-data-scala-coding/SKILL.md",
+      "sha256": "a5e9591eee224e627a95f8006c9f04b28c84530699c6188382bda0817dd40377"
+    },
+    {
+      "path": ".agents/skills/streaming-data-scala-coding/references/scala-rules.md",
+      "exists": true,
+      "realpath": "/home/runner/work/agentic-project/agentic-project/.agents/skills/streaming-data-scala-coding/references/scala-rules.md",
+      "sha256": "e1486132f783a63c6546e35fb701482a267d676d1d7028e76c22da1ee9e84784"
+    }
+  ],
+  "git_tracking": {
+    "initial_head": "f632c460c6c4d8f2c1858fe18fd6ebdc160bce92",
+    "deployment_path": ".agents/skills/streaming-data-scala-coding/",
+    "plugin_source_path": ".github/plugins/scala-coding/",
+    "initial_head_deployment_tracked": false,
+    "initial_head_plugin_source_tracked": false,
+    "final_commit_deployment_tracked": false,
+    "final_commit_plugin_source_tracked": false
+  },
+  "scala_rule_ids_read": [
+    "SCALA-RULE:NO-PARTIAL-ACCESSORS",
+    "SCALA-RULE:IMMUTABLE-TRANSFORMATIONS",
+    "SCALA-RULE:NO-NULL",
+    "SCALA-RULE:DISAMBIGUATE-IMPORTS",
+    "SCALA-RULE:INDEPENDENT-TESTS",
+    "SCALA-RULE:CONSTRUCTOR-INJECTION"
+  ],
+  "lockfile": {
+    "apm_version": "0.40.1",
+    "producer_revision": "c91a2620b66e36e0fc1021f06e546d37052aa5c9"
+  },
+  "environment_variable_presence": {
+    "COPILOT_HOME": false,
+    "COPILOT_SKILLS_DIRS": false
+  },
+  "validation": [
+    {
+      "command": "sbt -batch scalafmtAll 'testOnly com.bjhartin.skillsprobe.LabelNormalizerSpec'",
+      "exit_code": 0,
+      "result": "Formatting succeeded; all 4 focused tests passed."
+    },
+    {
+      "command": "scripts/scala-lint.sh",
+      "exit_code": 0,
+      "result": "scala-lint: clean"
+    }
+  ],
+  "sbt_offsite_wrapper": "unavailable"
+}
