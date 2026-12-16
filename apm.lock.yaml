@@ -1,0 +1,61 @@
+lockfile_version: '4'
+apm_version: 0.40.1
+manifest_targets:
+- copilot
+dependencies:
+- repo_url: bjhartin/agentic-project
+  name: streaming-data-pr-review
+  host: github.com
+  resolved_commit: c91a2620b66e36e0fc1021f06e546d37052aa5c9
+  resolved_ref: c91a2620b66e36e0fc1021f06e546d37052aa5c9
+  version: unknown
+  virtual_path: .github/plugins/pr-review/skills/streaming-data-pr-review
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .github/skills/streaming-data-pr-review
+  - .github/skills/streaming-data-pr-review/SKILL.md
+  - .github/skills/streaming-data-pr-review/references/copilot-skills-rules.md
+  - .github/skills/streaming-data-pr-review/references/scala-rules.md
+  deployed_file_hashes:
+    .github/skills/streaming-data-pr-review/SKILL.md: sha256:c79a9a062ffe21a0ad050108dbbdd1bf72dee5dc2ab45fbed98ad76c8f6affe0
+    .github/skills/streaming-data-pr-review/references/copilot-skills-rules.md: sha256:32fe0e4ba907ae26245e956e9978f501870434bb7351c02a3a597b28c98f4564
+    .github/skills/streaming-data-pr-review/references/scala-rules.md: sha256:e1486132f783a63c6546e35fb701482a267d676d1d7028e76c22da1ee9e84784
+  content_hash: sha256:0fe9dedd2eba8902ce2313444ddeb27061f900e289075fbd85e004ed020afe1d
+deployments:
+- kind: project-relative
+  target: copilot
+  value: .github/skills/streaming-data-pr-review
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  active_owner: bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .github/skills/streaming-data-pr-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  active_owner: bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  content_hash: sha256:c79a9a062ffe21a0ad050108dbbdd1bf72dee5dc2ab45fbed98ad76c8f6affe0
+- kind: project-relative
+  target: copilot
+  value: .github/skills/streaming-data-pr-review/references/copilot-skills-rules.md
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  active_owner: bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  content_hash: sha256:32fe0e4ba907ae26245e956e9978f501870434bb7351c02a3a597b28c98f4564
+- kind: project-relative
+  target: copilot
+  value: .github/skills/streaming-data-pr-review/references/scala-rules.md
+  runtime: null
+  scope: project
+  owners:
+  - bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  active_owner: bjhartin/agentic-project/.github/plugins/pr-review/skills/streaming-data-pr-review
+  content_hash: sha256:e1486132f783a63c6546e35fb701482a267d676d1d7028e76c22da1ee9e84784
