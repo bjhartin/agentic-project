@@ -6,7 +6,9 @@ import io.circe.{Codec, Json, JsonObject}
 import java.time.Instant
 import java.util.UUID
 
-/** Converts a Gherkin table row (header -> cell) to and from a type via its circe Codec: row -> Json -> A. */
+/** Converts a Gherkin table row (header -> cell) to and from a type via its circe Codec: row ->
+  * Json -> A.
+  */
 trait CucumberCodec[A]:
   def fromRow(row: Map[String, String]): Either[String, A]
   def toRow(a: A): Map[String, String]
@@ -17,7 +19,12 @@ object CucumberCodec:
   // Every cell is a JSON string. Use a row-shaped case class (String fields, or types whose codec reads strings).
   given derived[A](using codec: Codec[A]): CucumberCodec[A] with
     def fromRow(row: Map[String, String]): Either[String, A] =
-      codec.decodeJson(Json.fromJsonObject(JsonObject.fromMap(row.view.mapValues(Json.fromString).toMap))).left.map(_.getMessage)
+      codec
+        .decodeJson(
+          Json.fromJsonObject(JsonObject.fromMap(row.view.mapValues(Json.fromString).toMap))
+        )
+        .left
+        .map(_.getMessage)
 
     def toRow(a: A): Map[String, String] =
       codec(a).asObject.fold(Map.empty[String, String])(
@@ -37,7 +44,7 @@ final class Interpolator private (
         val kind = m.group(1)
         val ref = Option(m.group(2))
         generators.get(kind) match
-          case None => IO.pure(s)
+          case None      => IO.pure(s)
           case Some(gen) => value(kind, ref, gen).map(v => s.replace(m.matched, v))
       }
     }
@@ -52,7 +59,8 @@ final class Interpolator private (
         val key = s"$kind:$name"
         refs.get.flatMap(_.get(key) match
           case Some(v) => IO.pure(v)
-          case None => gen.flatMap(v => refs.update(_ + (key -> v)).as(v)))
+          case None    => gen.flatMap(v => refs.update(_ + (key -> v)).as(v))
+        )
 
   extension (cells: List[(String, String)])
     private def traverseCells(f: String => IO[String]): IO[List[(String, String)]] =
@@ -65,6 +73,8 @@ object Interpolator:
     "now" -> IO(Instant.now().toString)
   )
 
-  /** Add generators (e.g. "email" -> ...) via `extra`; they are usable as `{email}` / `{email:name}`. */
+  /** Add generators (e.g. "email" -> ...) via `extra`; they are usable as `{email}` /
+    * `{email:name}`.
+    */
   def create(extra: Map[String, IO[String]] = Map.empty): IO[Interpolator] =
     Ref.of[IO, Map[String, String]](Map.empty).map(new Interpolator(defaults ++ extra, _))

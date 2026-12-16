@@ -22,14 +22,16 @@ final class OrdersRoutes[F[_]: Concurrent](service: OrderService[F]) extends Htt
   private def errorBody(message: String): Json = Json.obj("error" -> message.asJson)
 
   private def failure(error: OrderError): F[Response[F]] = error match {
-    case OrderError.NotFound(id)         => NotFound(errorBody(s"Order $id not found"))
+    case OrderError.NotFound(id) => NotFound(errorBody(s"Order $id not found"))
     case OrderError.AlreadyShipped(id, status) =>
       Conflict(errorBody(s"Order $id is $status and can no longer be replaced"))
     case OrderError.Duplicate(id) =>
       InternalServerError(errorBody(s"Order id $id is already taken"))
   }
 
-  private def respond[A](result: Either[OrderError, A])(success: A => F[Response[F]]): F[Response[F]] =
+  private def respond[A](result: Either[OrderError, A])(
+      success: A => F[Response[F]]
+  ): F[Response[F]] =
     result.fold(failure, success)
 
   private def withBody(req: Request[F])(use: NewOrder => F[Response[F]]): F[Response[F]] =

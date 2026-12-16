@@ -45,7 +45,8 @@ object OrdersHttpWorld {
     def seed(order: Map[String, String]): IO[Unit] =
       IO.fromEither(
         body(order + ("createdAt" -> Instant.EPOCH.toString)).as[Order]
-      ).flatMap(repo.insert).void
+      ).flatMap(repo.insert)
+        .void
 
     def place(order: Map[String, String]): IO[Unit] =
       call(Request[IO](Method.POST, baseUri / "orders").withEntity(body(order)))
@@ -61,12 +62,12 @@ object OrdersHttpWorld {
       last.get.flatMap {
         case Some((method, status, _)) =>
           (method, status.code) match {
-            case (_, 201)           => IO.pure(Outcome.Created)
-            case (Method.PUT, 200)  => IO.pure(Outcome.Replaced)
-            case (_, 204)           => IO.pure(Outcome.Deleted)
-            case (_, 200)           => IO.pure(Outcome.Found)
-            case (_, 404)           => IO.pure(Outcome.NotFound)
-            case (_, 400)           => IO.pure(Outcome.Rejected)
+            case (_, 201)          => IO.pure(Outcome.Created)
+            case (Method.PUT, 200) => IO.pure(Outcome.Replaced)
+            case (_, 204)          => IO.pure(Outcome.Deleted)
+            case (_, 200)          => IO.pure(Outcome.Found)
+            case (_, 404)          => IO.pure(Outcome.NotFound)
+            case (_, 400)          => IO.pure(Outcome.Rejected)
             case (_, other) => IO.raiseError(new IllegalStateException(s"Unexpected status $other"))
           }
         case None => IO.raiseError(new IllegalStateException("No request was made"))

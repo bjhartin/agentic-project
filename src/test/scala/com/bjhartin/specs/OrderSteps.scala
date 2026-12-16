@@ -9,8 +9,11 @@ import io.cucumber.scala.{EN, ScalaDsl}
 
 import scala.jdk.CollectionConverters.*
 
-/** Row shapes for the tables; cells are strings, so a malformed value reaches the service unchanged. */
-final case class SeededOrder(id: String, status: String, total: String, currency: Option[String]) derives Codec.AsObject
+/** Row shapes for the tables; cells are strings, so a malformed value reaches the service
+  * unchanged.
+  */
+final case class SeededOrder(id: String, status: String, total: String, currency: Option[String])
+    derives Codec.AsObject
 
 class OrderSteps extends ScalaDsl with EN {
   private val (world, release) = OrdersWorld.acquire.unsafeRunSync()
@@ -18,10 +21,15 @@ class OrderSteps extends ScalaDsl with EN {
 
   After(release.unsafeRunSync())
 
-  private def rows(table: DataTable): List[Map[String, String]] = table.asMaps().asScala.toList.map(_.asScala.toMap)
+  private def rows(table: DataTable): List[Map[String, String]] =
+    table.asMaps().asScala.toList.map(_.asScala.toMap)
 
   private def decode[A: CucumberCodec](row: Map[String, String]): IO[A] =
-    interpolate.row(row).flatMap(r => IO.fromEither(CucumberCodec[A].fromRow(r).left.map(new IllegalArgumentException(_))))
+    interpolate
+      .row(row)
+      .flatMap(r =>
+        IO.fromEither(CucumberCodec[A].fromRow(r).left.map(new IllegalArgumentException(_)))
+      )
 
   private def run(io: IO[Unit]): Unit = io.unsafeRunSync()
 
@@ -33,7 +41,9 @@ class OrderSteps extends ScalaDsl with EN {
 
   // Raw rows (not decoded into domain types): a malformed value such as a bad currency must reach the service.
   When("""^the customer places an order:$""") { (table: DataTable) =>
-    run(rows(table).foldLeft(IO.unit)((acc, row) => acc *> interpolate.row(row).flatMap(world.place)))
+    run(
+      rows(table).foldLeft(IO.unit)((acc, row) => acc *> interpolate.row(row).flatMap(world.place))
+    )
   }
 
   When("""^the customer reads order (\S+)$""") { (id: String) =>
@@ -41,14 +51,22 @@ class OrderSteps extends ScalaDsl with EN {
   }
 
   When("""^the customer replaces order (\S+):$""") { (id: String, table: DataTable) =>
-    run(rows(table).foldLeft(IO.unit)((acc, row) => acc *> interpolate(id).flatMap(i => interpolate.row(row).flatMap(world.replace(i, _)))))
+    run(
+      rows(table).foldLeft(IO.unit)((acc, row) =>
+        acc *> interpolate(id).flatMap(i => interpolate.row(row).flatMap(world.replace(i, _)))
+      )
+    )
   }
 
   When("""^the customer deletes order (\S+)$""") { (id: String) =>
     run(interpolate(id).flatMap(world.delete))
   }
 
-  private def expect(outcome: Outcome): Unit = run(world.outcome.flatMap(o => IO.raiseUnless(o == outcome)(new AssertionError(s"expected $outcome but was $o"))))
+  private def expect(outcome: Outcome): Unit = run(
+    world.outcome.flatMap(o =>
+      IO.raiseUnless(o == outcome)(new AssertionError(s"expected $outcome but was $o"))
+    )
+  )
 
   Then("""^the order is created$""")(expect(Outcome.Created))
   Then("""^the order is replaced$""")(expect(Outcome.Replaced))
@@ -57,6 +75,12 @@ class OrderSteps extends ScalaDsl with EN {
   Then("""^the order is rejected$""")(expect(Outcome.Rejected))
 
   Then("""^the order has status (\w+)$""") { (status: String) =>
-    run(world.status.flatMap(s => IO.raiseUnless(s.contains(status))(new AssertionError(s"expected status $status but was $s"))))
+    run(
+      world.status.flatMap(s =>
+        IO.raiseUnless(s.contains(status))(
+          new AssertionError(s"expected status $status but was $s")
+        )
+      )
+    )
   }
 }

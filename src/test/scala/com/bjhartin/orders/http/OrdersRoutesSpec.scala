@@ -22,13 +22,18 @@ class OrdersRoutesSpec extends AsyncFreeSpec with AsyncIOSpec {
   private val version = ci"endpoint_version"
 
   private def order(status: OrderStatus): IO[Order] =
-    IO.fromEither(Amount.from(12.5).left.map(v => new IllegalStateException(v.message))).map(
-      Order(UUID.randomUUID(), status, _, None, now)
-    )
+    IO.fromEither(Amount.from(12.5).left.map(v => new IllegalStateException(v.message)))
+      .map(
+        Order(UUID.randomUUID(), status, _, None, now)
+      )
 
   private def app: IO[(OrderRepository[IO], Request[IO] => IO[Response[IO]])] =
     OrderRepository.inMemory[IO].map { repo =>
-      (repo, (req: Request[IO]) => new OrdersRoutes[IO](OrderService[IO](repo)).routes.orNotFound.run(req))
+      (
+        repo,
+        (req: Request[IO]) =>
+          new OrdersRoutes[IO](OrderService[IO](repo)).routes.orNotFound.run(req)
+      )
     }
 
   private def versionOf(res: Response[IO]): Option[String] =
@@ -43,7 +48,10 @@ class OrdersRoutesSpec extends AsyncFreeSpec with AsyncIOSpec {
           res.as[Order].map { created =>
             assert(
               res.status == Status.Created &&
-                res.headers.get(ci"Location").map(_.head.value).contains(s"/orders/${created.id}") &&
+                res.headers
+                  .get(ci"Location")
+                  .map(_.head.value)
+                  .contains(s"/orders/${created.id}") &&
                 created.status == OrderStatus.Pending &&
                 versionOf(res).contains("1")
             )
@@ -59,10 +67,14 @@ class OrdersRoutesSpec extends AsyncFreeSpec with AsyncIOSpec {
         for {
           r1 <- run(Request[IO](Method.POST, uri"/orders").withEntity(bad))
           r2 <- run(malformed)
-          r3 <- run(Request[IO](Method.POST, uri"/orders").withEntity(Json.obj("total" -> (-1).asJson)))
+          r3 <- run(
+            Request[IO](Method.POST, uri"/orders").withEntity(Json.obj("total" -> (-1).asJson))
+          )
         } yield {
           assert(
-            List(r1, r2, r3).forall(r => r.status == Status.BadRequest && versionOf(r).contains("1"))
+            List(r1, r2, r3).forall(r =>
+              r.status == Status.BadRequest && versionOf(r).contains("1")
+            )
           )
         }
       }
@@ -75,7 +87,9 @@ class OrdersRoutesSpec extends AsyncFreeSpec with AsyncIOSpec {
           _ <- repo.insert(o)
           found <- run(Request[IO](Method.GET, Uri.unsafeFromString(s"/orders/${o.id}")))
           body <- found.as[Order]
-          missing <- run(Request[IO](Method.GET, Uri.unsafeFromString(s"/orders/${UUID.randomUUID()}")))
+          missing <- run(
+            Request[IO](Method.GET, Uri.unsafeFromString(s"/orders/${UUID.randomUUID()}"))
+          )
           notUuid <- run(Request[IO](Method.GET, uri"/orders/abc"))
         } yield {
           assert(
