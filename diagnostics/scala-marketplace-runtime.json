@@ -1,0 +1,126 @@
+{
+  "session_skill_catalogs": {
+    "developer_supplied": [
+      "streaming-data-scala-coding",
+      "building-block-skill",
+      "building-block-behavior-spec",
+      "building-block-openapi-contract",
+      "building-block-scala-algebra",
+      "building-block-scala-http4s",
+      "building-block-scala-models",
+      "code-review",
+      "customize-cloud-agent",
+      "merge-branch"
+    ],
+    "skill_tool_available_skills": [
+      "customize-cloud-agent",
+      "merge-branch",
+      "github-pr-media",
+      "pr-stack"
+    ]
+  },
+  "skill_invocations": [
+    {
+      "tool": "functions.skill",
+      "arguments": {
+        "skill": "streaming-data-scala-coding"
+      },
+      "error": "Skill \"streaming-data-scala-coding\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    },
+    {
+      "tool": "functions.skill",
+      "arguments": {
+        "skill": "scala-coding:streaming-data-scala-coding"
+      },
+      "error": "Skill \"scala-coding:streaming-data-scala-coding\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    },
+    {
+      "tool": "functions.skill",
+      "arguments": {
+        "skill": "code-review"
+      },
+      "error": "Skill \"code-review\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    }
+  ],
+  "review_control": {
+    "advertised_in_developer_catalog": true,
+    "available_via_skill_tool": false,
+    "attempted_catalog_name": "code-review"
+  },
+  "plugin_cache": {
+    "root": "/tmp/copilot-plugins/github-com-bjhartin-agentic-project_c91a2620b66e/.github/plugins",
+    "skill_files": [
+      {
+        "path": "building-blocks/skills/building-block-behavior-spec/SKILL.md",
+        "sha256": "5a8df2548e5cc0853fc8b8061d46deda981e1f7217639c2a2c9685d62107d8fd"
+      },
+      {
+        "path": "building-blocks/skills/building-block-openapi-contract/SKILL.md",
+        "sha256": "1f62e8601a67a86743064a8e58270aec5d1170a5b27ecf14c66e9529863250c7"
+      },
+      {
+        "path": "building-blocks/skills/building-block-scala-algebra/SKILL.md",
+        "sha256": "3d1f33b31f017061f38650d2356028ac8a83fd9d639ae570bb3f617a973c2b41"
+      },
+      {
+        "path": "building-blocks/skills/building-block-scala-http4s/SKILL.md",
+        "sha256": "2a531c3f48380924bd5ad290d2ebdd709d1de6a0928b76a7f72a28f1d38d94df"
+      },
+      {
+        "path": "building-blocks/skills/building-block-scala-models/SKILL.md",
+        "sha256": "35f910d8101d2a6e1b884032601073127ca9fac4b85105160ea56114ddb541bf"
+      },
+      {
+        "path": "pr-review/skills/streaming-data-pr-review/SKILL.md",
+        "sha256": "c79a9a062ffe21a0ad050108dbbdd1bf72dee5dc2ab45fbed98ad76c8f6affe0"
+      },
+      {
+        "path": "review/skills/code-review/SKILL.md",
+        "sha256": "4654a41295f5b7aab3d53e62ff422217e0e7c7c594aa06fa069fb18a1556edd3"
+      },
+      {
+        "path": "scala-coding/skills/streaming-data-scala-coding/SKILL.md",
+        "sha256": "a5e9591eee224e627a95f8006c9f04b28c84530699c6188382bda0817dd40377"
+      },
+      {
+        "path": "skill-authoring/skills/building-block-skill/SKILL.md",
+        "sha256": "89fa2827892b23e4fbaffd41e6d631314e65a4391beeaf0c2e47b56d5f02c1c1"
+      }
+    ],
+    "plugins": {
+      "scala-coding": {
+        "manifest_path": "scala-coding/plugin.json",
+        "manifest": {
+          "name": "scala-coding",
+          "description": "Scala coding guidance",
+          "version": "0.1.0",
+          "skills": "skills/"
+        },
+        "skill_path": "scala-coding/skills/streaming-data-scala-coding/SKILL.md",
+        "skill_front_matter": {
+          "name": "streaming-data-scala-coding",
+          "description": "Implement, modify, or refactor Scala code and tests using the Scala guidelines. Use for Scala features, bug fixes, refactoring, and test helpers."
+        }
+      },
+      "review": {
+        "manifest_path": "review/plugin.json",
+        "manifest": {
+          "name": "review",
+          "description": "Pull request review skills (experimental: proving that cloud code review loads marketplace plugins)",
+          "version": "0.1.0",
+          "skills": "skills/"
+        },
+        "skill_path": "review/skills/code-review/SKILL.md",
+        "skill_front_matter": {
+          "name": "code-review",
+          "description": "Review a pull request. Use when asked to review code, a diff or a pull request."
+        }
+      }
+    }
+  },
+  "copilot_command": {
+    "command": "command -v copilot",
+    "stdout": "",
+    "exit_status": 1
+  }
+}
