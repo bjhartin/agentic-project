@@ -1,0 +1,79 @@
+{
+  "checkout": "/home/runner/work/agentic-project/agentic-project",
+  "advertised_skill_names": {
+    "supplied_catalog": [
+      "code-review",
+      "streaming-data-scala-coding",
+      "building-block-skill",
+      "building-block-behavior-spec",
+      "building-block-openapi-contract",
+      "building-block-scala-algebra",
+      "building-block-scala-http4s",
+      "building-block-scala-models",
+      "customize-cloud-agent",
+      "merge-branch"
+    ],
+    "skill_tool_catalog": [
+      "customize-cloud-agent",
+      "merge-branch",
+      "github-pr-media",
+      "pr-stack"
+    ]
+  },
+  "skill_tool_attempts": [
+    {
+      "identifier": "streaming-data-scala-coding",
+      "success": false,
+      "error": "Skill \"streaming-data-scala-coding\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    }
+  ],
+  "loaded_skill_path": null,
+  "loaded_skill_path_outside_checkout": null,
+  "loaded_rules_path": null,
+  "loaded_rules_path_outside_checkout": null,
+  "scala_rule_ids_read": [],
+  "environment": {
+    "COPILOT_HOME": "/home/runner/.copilot",
+    "COPILOT_SKILLS_DIRS": "/home/runner/.copilot/installed-plugins/bjhartin-agentic/scala-coding/skills",
+    "HOME": "/home/runner"
+  },
+  "path_copilot": {
+    "executable": "/home/runner/work/_temp/copilot-cli/node_modules/.bin/copilot",
+    "resolved_path": "/home/runner/work/_temp/copilot-cli/node_modules/@github/copilot/npm-loader.js",
+    "version": "GitHub Copilot CLI 1.0.127."
+  },
+  "cloud_engine_packages": [
+    {
+      "metadata_path": "/home/runner/work/_temp/copilot-developer-action-main/dist-cca-v3/node_modules/@github/copilot-linux-x64/package.json",
+      "name": "@github/copilot-linux-x64",
+      "version": "1.0.116"
+    },
+    {
+      "metadata_path": "/home/runner/work/_temp/copilot-developer-action-main/dist-cca-v3/node_modules/@github/copilot-engine-sdk/package.json",
+      "name": "@github/copilot-engine-sdk",
+      "version": "0.3.1"
+    }
+  ],
+  "external_skill_metadata": {
+    "skill": {
+      "path": "/home/runner/.copilot/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/SKILL.md",
+      "exists": true,
+      "resolved_path": "/home/runner/.copilot/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/SKILL.md",
+      "outside_checkout": true,
+      "loaded": false
+    },
+    "rules": {
+      "path": "/home/runner/.copilot/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/references/scala-rules.md",
+      "exists": true,
+      "resolved_path": "/home/runner/.copilot/installed-plugins/bjhartin-agentic/scala-coding/skills/streaming-data-scala-coding/references/scala-rules.md",
+      "outside_checkout": true,
+      "loaded": false
+    }
+  },
+  "git_tracked_coding_skill_paths": [],
+  "validation": {
+    "focused_tests": "Not run: skill invocation failed; implementation was explicitly prohibited.",
+    "scala_linter": "Not run: skill invocation failed; implementation was explicitly prohibited.",
+    "scala_formatting": "Not run: skill invocation failed; implementation was explicitly prohibited."
+  }
+}
