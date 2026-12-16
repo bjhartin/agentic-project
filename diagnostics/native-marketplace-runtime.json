@@ -1,0 +1,50 @@
+{
+  "checkout": "/home/runner/work/agentic-project/agentic-project",
+  "advertised_skill_names": {
+    "supplied_catalog": [
+      "streaming-data-scala-coding",
+      "building-block-skill",
+      "building-block-behavior-spec",
+      "building-block-openapi-contract",
+      "building-block-scala-algebra",
+      "building-block-scala-http4s",
+      "building-block-scala-models",
+      "code-review",
+      "customize-cloud-agent",
+      "merge-branch"
+    ],
+    "skill_tool_catalog": [
+      "customize-cloud-agent",
+      "merge-branch",
+      "github-pr-media",
+      "pr-stack"
+    ]
+  },
+  "skill_tool_attempts": [
+    {
+      "identifier": "streaming-data-scala-coding",
+      "success": false,
+      "error": "Skill \"streaming-data-scala-coding\" not found. Available skills: customize-cloud-agent, merge-branch, github-pr-media, pr-stack"
+    }
+  ],
+  "loaded_skill_md": {
+    "path": null,
+    "outside_git_checkout": null
+  },
+  "loaded_rules_reference": {
+    "path": null,
+    "outside_git_checkout": null,
+    "rule_ids_read": []
+  },
+  "runtime": {
+    "COPILOT_HOME": "/home/runner/work/_temp/copilot-home",
+    "HOME": "/home/runner",
+    "copilot_on_path": true
+  },
+  "git_tracked_coding_skill_paths": [],
+  "verification": {
+    "scala_tests": "Not run: skill invocation failed.",
+    "scala_linter": "Not run: skill invocation failed.",
+    "scala_formatting": "Not run: skill invocation failed."
+  }
+}
