@@ -9,3 +9,4 @@
 | 2026-12-07 | 0.3.1 | check fix; eval 6 not yet run by an agent | #20: snippet check verified green with PropertyIO.scala present in the project. |
 | 2026-12-07 | 0.3.2 | guidance only; eval 4 not yet run by an agent | #21: fixture case class over tuples in IO; Arbitraries valid by construction. |
 | 2026-12-08 | 0.3.3 | guidance only; eval 7 not yet run by an agent | #32: run-discipline paragraph, required retrospective line; `verify-skill.sh` clean. |
+| 2026-12-17 | 0.3.4 | eval 8 verified: 7 rule checks pass on good and fail on bad; mutated copy flagged | check fixtures (meta 0.11.0); no agent run needed |

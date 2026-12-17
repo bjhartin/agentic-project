@@ -69,6 +69,19 @@ function test_propose_files_comments_and_never_blocks() {
   unset GH_TOKEN BB_ISSUES_REPO STUB_LOG; rm -rf "$t"
 }
 
+function test_check_fixtures_flags_missing_and_vacuous_bad_fixtures() {
+  local F=.github/plugins/skill-authoring/skills/building-block-skill/scripts/check-fixtures.sh
+  local A=.github/plugins/building-blocks/skills/building-block-scala-algebra t out
+  t=$(mktemp -d); cp -r "$A" "$t/skill"
+  "$F" "$t/skill" >/dev/null 2>&1; assert_equals 0 "$?" "intact fixtures pass"
+  cp "$t/skill/tests/good/src/main/scala/com/bjhartin/orders/OrderRepository.scala" "$t/skill/tests/bad/test_repositories_have_no_blind_save/src/main/scala/com/bjhartin/orders/"
+  rm -rf "$t/skill/tests/bad/test_no_println_or_console_output"
+  out=$("$F" "$t/skill" 2>&1); assert_equals 1 "$?" "bad fixtures that do not break their check fail the run"
+  assert_equals 1 "$(echo "$out" | grep -c 'test_repositories_have_no_blind_save still passes on the bad tree')" "vacuous bad fixture is named"
+  assert_equals 1 "$(echo "$out" | grep -c 'test_no_println_or_console_output: no tests/bad')" "check without a bad fixture is named"
+  rm -rf "$t"
+}
+
 function test_log_script_rejects_bad_names() {
   .github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh start not-a-bb-skill x >/dev/null 2>&1
   assert_equals 2 "$?"

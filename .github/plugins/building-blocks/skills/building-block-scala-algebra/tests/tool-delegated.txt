@@ -1,0 +1,7 @@
+# Checks that delegate to a tool (compiler, formatter, scanner) and contain no rule of their own: no bad fixture is
+# required, because a fixture would only test the tool. One test name per line, then a reason after a space.
+test_compiles_with_strict_flags_and_warts sbt
+test_service_tests_pass sbt
+test_sources_are_formatted scalafmt
+test_no_secrets_in_sources gitleaks
+test_skill_test_helper_snippet_compiles sbt

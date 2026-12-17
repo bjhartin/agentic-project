@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4
+- Checks are tested (meta 0.11.0): `checks.sh` honours `CHECK_ROOT` and skips its sbt build under it; `tests/good`, `tests/bad/<test_name>/` for the seven rule checks and `tests/tool-delegated.txt` for the five tool-only ones. No behaviour change for runs -> `check-fixtures.sh` / `verify-skill.sh` fixture line -> eval 8.
+
 ## 0.3.3
 - #32 run discipline: start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace; retrospective required and the final message ends with a `Retrospective:` line -> `verify-skill.sh` run-discipline checks (`test_skill_verifies_*`) -> eval 7.
 

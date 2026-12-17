@@ -56,4 +56,15 @@ cl=$(line_of 'checks\.sh')
 grep -qiE 'until it passes|re-run|rerun' "$skill" 2>/dev/null && ok "loop: fix and re-run until pass" || bad "SKILL.md must say to fix failures and re-run checks.sh until it passes"
 extra=$(find "$dir" -maxdepth 2 -name '*checks*' ! -name checks.sh ! -name run-checks.sh ! -path '*/templates/*' 2>/dev/null)
 [ -z "$extra" ] && ok "single checks entry point" || bad "extra checks entry scripts found (only checks.sh is the entry point): $extra"
+
+# fixture tests: every rule check in checks.sh must be seen failing on known-bad input (scripts/check-fixtures.sh)
+GRANDFATHERED="building-block-behavior-spec building-block-openapi-contract building-block-scala-models building-block-scala-http4s building-block-skill"
+if [ -d "$dir/tests/good" ]; then
+  fx=$("$(dirname "$0")/check-fixtures.sh" "$dir" 2>&1) && ok "checks.sh fixture tests: each rule check fails on its bad fixture" \
+    || { bad "checks.sh fixture tests failed"; echo "$fx" | grep '^FAIL' | sed 's/^/  /'; }
+elif [[ " $GRANDFATHERED " == *" $name "* ]]; then
+  ok "checks.sh fixture tests: grandfathered (add tests/ the next time its checks change)"
+else
+  bad "checks.sh needs fixture tests: tests/good, tests/bad/<test_name>/ per rule check (see scripts/check-fixtures.sh)"
+fi
 exit $fail

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Quality gate for building-block-scala-algebra (bashunit; colored output). Tools: sbt, scalafmt, yq, gitleaks.
 # Run: ./checks.sh <trace_guid>
-cd "$(git rev-parse --show-toplevel)" || exit 1
+cd "${CHECK_ROOT:-$(git rev-parse --show-toplevel)}" || exit 1 # CHECK_ROOT: fixture tree, see scripts/check-fixtures.sh
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 SRC=src/main/scala/com/bjhartin
 OUT=""; RC=0
 
 # One sbt session serves compile and tests. tpolecat strict flags and WartRemover (no var/null/throw/return/casts) run as part of compile.
-function set_up_before_script() { OUT=$(SBT_TPOLECAT_CI=true sbt -batch Test/compile test 2>&1); RC=$?; }
+function set_up_before_script() { [[ -n "${CHECK_ROOT:-}" ]] && return 0; OUT=$(SBT_TPOLECAT_CI=true sbt -batch Test/compile test 2>&1); RC=$?; }
 
 function test_compiles_with_strict_flags_and_warts() {
   assert_equals "" "$(echo "$OUT" | grep -E 'Compilation failed|\[error\]' | head -20)" "Algebras and interpreters must compile under tpolecat strict flags and WartRemover"
