@@ -1,0 +1,22 @@
+# Machine-readable twin of case 1 in ../cases.md; run with scripts/eval-run.sh.
+skill: building-block-scala-algebra
+case: 1
+title: Happy path, new service from a contract
+prompt: Create the algebra for the orders contract.
+# Fixture: the repo at the working-tree state, minus the algebra and everything that depends on it.
+remove:
+  - src/main/scala/com/bjhartin/orders/OrderError.scala
+  - src/main/scala/com/bjhartin/orders/OrderRepository.scala
+  - src/main/scala/com/bjhartin/orders/OrderService.scala
+  - src/main/scala/com/bjhartin/orders/http
+  - src/test/scala/com/bjhartin/orders/OrderServiceSpec.scala
+  - src/test/scala/com/bjhartin/orders/http
+  - src/test/scala/com/bjhartin/specs/OrdersHttpWorld.scala
+# Oracle: independent of the skill's own checks.sh. All must exit 0 in the sandbox after the run.
+oracle:
+  - name: files_exist
+    run: test -f src/main/scala/com/bjhartin/orders/OrderService.scala && test -f src/main/scala/com/bjhartin/orders/OrderError.scala && test -f src/main/scala/com/bjhartin/orders/OrderRepository.scala
+  - name: no_io_in_main
+    run: "! grep -nw 'IO' src/main/scala/com/bjhartin/orders/Order{Service,Error,Repository}.scala | grep -v 'cats.effect' | grep -q ."
+  - name: sbt_test
+    run: SBT_TPOLECAT_CI=true sbt -batch test
