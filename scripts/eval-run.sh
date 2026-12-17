@@ -66,12 +66,14 @@ for i in $(seq 1 "$runs"); do
 
   jq -c -s --arg ts "$(date -u +%FT%TZ)" --arg id "$id" --arg skill "$skill" --argjson case "$case_id" \
     --arg sha "$sha" --argjson dirty "$dirty" --argjson wall "$wall_s" --argjson rc "$agent_rc" \
-    --argjson passed "$passed" --argjson oracle "$oracle" --slurpfile usage "$work/usage.json" '
+    --argjson passed "$passed" --argjson oracle "$oracle" --slurpfile usage "$work/usage.json" \
+    --argjson starts "$(find "$BB_STATE_DIR" -name 'bb-*.started' | wc -l)" \
+    --argjson finishes "$(find "$BB_STATE_DIR" -name 'bb-*.finished' | wc -l)" '
     def cmds: [ .[] | select(.type=="tool.execution_start") | .data ];
     def bash_cmds: [ cmds[] | select(.toolName=="bash") | .arguments.command // "" ];
     (cmds) as $tools
-    | ([ $tools | to_entries[] | select(.value.toolName=="bash" and ((.value.arguments.command // "") | test("bb-log\\.sh start"))) | .key ] | first) as $start_i
-    | ([ $tools | to_entries[] | select(.value.toolName=="create" or .value.toolName=="edit") | .key ] | first) as $write_i
+    | ([ $tools | to_entries[] | select(.value.toolName=="bash" and ((.value.arguments.command // "") | test("bb-log") and test("start"))) | .key ] | first) as $start_i
+    | ([ $tools | to_entries[] | select(.value.toolName=="create" or .value.toolName=="edit" or (.value.toolName=="bash" and ((.value.arguments.command // "") | test("<<|sed -i|\\btee\\b")))) | .key ] | first) as $write_i
     | ([ .[] | select(.type=="assistant.message") | .data.content // "" ] | last // "") as $last
     | {ts: $ts, id: $id, skill: $skill, case: $case, sha: $sha, dirty: $dirty,
        passed: $passed, oracle: $oracle, agent_rc: $rc, wall_s: $wall,
@@ -81,8 +83,8 @@ for i in $(seq 1 "$runs"); do
        discipline: {
          skill_loaded: ([ $tools[] | select(.toolName=="skill" and ((.arguments.skill // "") == $skill)) ] | length > 0),
          start_before_writes: ($start_i != null and ($write_i == null or $start_i < $write_i)),
-         starts: ([ bash_cmds[] | select(test("bb-log\\.sh start")) ] | length),
-         finishes: ([ bash_cmds[] | select(test("bb-log\\.sh finish")) ] | length),
+         starts: $starts,
+         finishes: $finishes,
          checks_runs: ([ bash_cmds[] | select(test("checks\\.sh")) ] | length),
          retrospective: ($last | test("Retrospective:"))
        }}' "$work/events.jsonl" >>"$runs_file"

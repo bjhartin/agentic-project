@@ -11,7 +11,7 @@ remove:
   - src/main/scala/com/bjhartin/orders/http
   - src/test/scala/com/bjhartin/orders/OrderServiceSpec.scala
   - src/test/scala/com/bjhartin/orders/http
-  - src/test/scala/com/bjhartin/specs/OrdersHttpWorld.scala
+  - src/test/scala/com/bjhartin/specs
 # Oracle: independent of the skill's own checks.sh. All must exit 0 in the sandbox after the run.
 oracle:
   - name: files_exist
