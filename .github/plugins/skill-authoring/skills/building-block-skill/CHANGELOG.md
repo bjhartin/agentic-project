@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+- New standard in 6b: checks are tested. Every rule check in `checks.sh` ships with a known-good tree and a known-bad overlay (`tests/good`, `tests/bad/<test_name>/`); `scripts/check-fixtures.sh` proves each passes on good and fails on bad, and flags missing, vacuous and stale fixtures. `checks.sh` honours `CHECK_ROOT`. Tool-only checks go in `tests/tool-delegated.txt`. Motivation: behavior-spec's checks passed 13/13 on broken scenarios (#61).
+- Requirement -> check -> eval: bad-fixture rule -> `verify-skill.sh` fixture line (flagged per skill by `test_skill_verifies_*`; the five older skills are grandfathered by a list in `verify-skill.sh`) and `test_check_fixtures_flags_missing_and_vacuous_bad_fixtures` -> eval case 11. Template updated. Retrofitted: scala-algebra (the pilot).
+
 ## 0.9.0
 - New standard 6d (#32): every SKILL.md carries the run-discipline paragraph (start log is the first tool call; start, checks, finish are separate commands; never `checks.sh` without a real trace), and the retrospective step is marked required with a final `Retrospective:` line. Found in behavior-spec run 628ba943.
 - Requirement -> check -> eval: run-discipline paragraph, required retrospective and final line -> five new `verify-skill.sh` checks (flagged per skill by `test_skill_verifies_*`) -> eval case 9. Contract, models and algebra retrofitted (patch bumps).

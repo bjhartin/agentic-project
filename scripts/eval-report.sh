@@ -15,4 +15,5 @@ jq -rs '
     + " credits median=\(map(.ai_credits) | pct(0.5)) p90=\(map(.ai_credits) | pct(0.9))"
     + " | skill_loaded=\(rate(.discipline.skill_loaded)) start_first=\(rate(.discipline.start_before_writes))"
     + " one_finish=\(rate(.discipline.finishes == 1)) retro=\(rate(.discipline.retrospective))"
+    + " | checks_green=\(rate(.checks_green == true)) checks_gap=\(rate(.checks_gap == true))"
 ' "${files[@]}"

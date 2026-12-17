@@ -40,3 +40,8 @@
 - **Prompt:** run `verify-skill.sh` on a skill whose SKILL.md lacks the run-discipline paragraph, has an optional retrospective, or never mentions a final `Retrospective:` line.
 - **Expect:** FAIL for each missing item; the skills in this repo print none.
 - **Check:** `verify-skill.sh <skill-dir>` prints the five run-discipline/retrospective PASS lines for every skill; `checks.sh` here flags any skill missing them.
+
+## 11. Checks are tested
+- **Prompt:** run `verify-skill.sh` on a skill without `tests/good` that is not on the grandfathered list; run `check-fixtures.sh` on a skill with a missing, vacuous or stale bad fixture.
+- **Expect:** FAIL naming the check (missing overlay, "still passes on the bad tree", stale overlay); the scala-algebra skill prints the fixture PASS line and the five older skills print "grandfathered".
+- **Check:** `test_check_fixtures_flags_missing_and_vacuous_bad_fixtures` in `checks.sh` here passes.

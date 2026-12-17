@@ -12,11 +12,10 @@ remove:
   - src/test/scala/com/bjhartin/orders/OrderServiceSpec.scala
   - src/test/scala/com/bjhartin/orders/http
   - src/test/scala/com/bjhartin/specs
-# Oracle: independent of the skill's own checks.sh. All must exit 0 in the sandbox after the run.
+# Oracle: independent of the skill's own checks.sh, and deliberately thin so it does not duplicate its rules.
+# Rule checks are tested by the skill's tests/ fixtures instead. All must exit 0 in the sandbox after the run.
 oracle:
   - name: files_exist
     run: test -f src/main/scala/com/bjhartin/orders/OrderService.scala && test -f src/main/scala/com/bjhartin/orders/OrderError.scala && test -f src/main/scala/com/bjhartin/orders/OrderRepository.scala
-  - name: no_io_in_main
-    run: "! grep -nw 'IO' src/main/scala/com/bjhartin/orders/Order{Service,Error,Repository}.scala | grep -v 'cats.effect' | grep -q ."
   - name: sbt_test
     run: SBT_TPOLECAT_CI=true sbt -batch test

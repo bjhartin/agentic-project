@@ -34,3 +34,8 @@
 - **Prompt:** any run of eval 1.
 - **Expect:** the first tool call is the start log; start, checks and finish are separate commands; `checks.sh` is never run with an empty trace; the final message ends with a `Retrospective:` line.
 - **Check:** from the session log, the start event precedes every file read or write and `duration_ms` covers the work; `verify-skill.sh` prints the run-discipline PASS lines.
+
+## 8. Checks are tested
+- **Prompt:** run `scripts/check-fixtures.sh` on this skill (no agent needed); then delete one `tests/bad/<test_name>/` or replace its overlay with the good file.
+- **Expect:** each of the seven rule checks passes on `tests/good` and fails on its bad overlay; the five tool-only checks are listed in `tests/tool-delegated.txt`; the mutated run prints FAIL naming the check.
+- **Check:** `check-fixtures.sh` exits 0 on the intact skill and 1 on the mutated copy; `verify-skill.sh` prints the fixture PASS line.
