@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.0
+- Modify procedure step 6b (#64): PRs that change a skill carry a `skill:<skill-name>` label, so each block doc can list its PRs. Requirement -> check -> eval: no deterministic check (the label lives on GitHub, not in the repo) -> eval case 12, reviewed from the PR.
+
 ## 0.11.0
 - New standard in 6b: checks are tested. Every rule check in `checks.sh` ships with a known-good tree and a known-bad overlay (`tests/good`, `tests/bad/<test_name>/`); `scripts/check-fixtures.sh` proves each passes on good and fails on bad, and flags missing, vacuous and stale fixtures. `checks.sh` honours `CHECK_ROOT`. Tool-only checks go in `tests/tool-delegated.txt`. Motivation: behavior-spec's checks passed 13/13 on broken scenarios (#61).
 - Requirement -> check -> eval: bad-fixture rule -> `verify-skill.sh` fixture line (flagged per skill by `test_skill_verifies_*`; the five older skills are grandfathered by a list in `verify-skill.sh`) and `test_check_fixtures_flags_missing_and_vacuous_bad_fixtures` -> eval case 11. Template updated. Retrofitted: scala-algebra (the pilot).
