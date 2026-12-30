@@ -1,8 +1,16 @@
 # Review skills: how to get them into Copilot code review
 
 Handoff for an agent. Findings are from experiments on 2026-12-07 and 2026-12-08;
-the run IDs are public workflow runs in `bjhartin/agentic-project`. Nothing here is
-implemented in the repo yet: the "Work to do" section is the task.
+the run IDs are public workflow runs in `bjhartin/agentic-project`.
+
+## Status
+
+- Done: `streaming-data-pr-review` is vendored in this repo with APM, pinned to
+  producer commit `c91a262` (`apm.yml`, `apm.lock.yaml`, `.agents/skills/`). Draft #69
+  showed a managed review applying an APM-deployed copy of it and citing its rule
+  (`SCALA-RULE:NO-PARTIAL-ACCESSORS`) on a seeded defect. One defect, one run.
+- Not done: the audit that fails a PR when the vendored copy differs from the lockfile,
+  release tags, Renovate. The "Work to do" section below still applies to those.
 
 ## Goal
 
