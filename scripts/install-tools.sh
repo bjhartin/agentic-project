@@ -4,7 +4,8 @@
 # Tools: apt jdk node aws gh gitleaks npm-tools coursier terraform bashunit jq yq
 set -euo pipefail
 
-NODE_VERSION=22.23.5
+NODE_VERSION=24.24.0
+RENOVATE_VERSION=45.60.3
 GITLEAKS_VERSION=8.21.2
 TERRAFORM_VERSION=1.10.5
 BASHUNIT_VERSION=0.53.0
@@ -48,7 +49,7 @@ install_gitleaks() {
     | $SUDO tar -xz -C "$BIN" gitleaks
 }
 
-install_npm_tools() { $SUDO npm install -g @github/copilot @redocly/cli; }
+install_npm_tools() { $SUDO npm install -g @github/copilot @redocly/cli "renovate@${RENOVATE_VERSION}"; }
 
 # Installs to $HOME/.local/share/coursier/bin; callers put that on PATH.
 install_coursier() {
