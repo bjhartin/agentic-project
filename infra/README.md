@@ -21,3 +21,5 @@ Fresh repo: `terraform import github_repository.this <name>`, then `terraform pl
 1. `infra/bootstrap`: `terraform init && terraform apply` (AWS creds; creates the bucket and the plan/apply OIDC roles).
 2. In the directory holding the existing local `terraform.tfstate` (gitignored): `terraform init -migrate-state -backend-config=backend.hcl` and answer yes.
 3. `terraform plan` must show no changes; then delete the local `terraform.tfstate*` files.
+
+Applied: bucket `bjhartin-agentic-project-tfstate` (us-east-1); CI roles `arn:aws:iam::624205428500:role/agentic-project-tf-plan` (PR plans, read-only, use `-lock=false`) and `...-tf-apply` (apply from the `infra` environment). `infra/github` state is migrated to `s3://bjhartin-agentic-project-tfstate/github/terraform.tfstate`.
