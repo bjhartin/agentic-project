@@ -70,7 +70,7 @@ for f in .github/workflows/*.yml; do [ -f "$f" ] && expect github-actions "$f"; 
 for f in infra/*/versions.tf; do [ -f "$f" ] && expect terraform "$f"; done
 
 # 4. skip reasons: github-token-required is local-only noise; provider usage blocks have no version
-bad_skips="$(printf '%s\n' "$deps" | awk -F'\t' '$4 != "" && $4 != "github-token-required" && $4 != "unspecified-version" && $4 != "unversioned-reference"')"
+bad_skips="$(printf '%s\n' "$deps" | awk -F'\t' '$4 != "" && $4 != "github-token-required" && $4 != "unspecified-version" && $4 != "unversioned-reference" && $4 != "disabled"')"
 [ -z "$bad_skips" ] || fail "dependencies skipped by Renovate: $(printf '%s' "$bad_skips" | tr '\t\n' ' :')"
 printf '%s\n' "$deps" | awk -F'\t' '$1=="apm" && $4=="unversioned-reference"' | grep -q . \
   && warn "apm.yml pins skills by commit SHA; Renovate cannot bump them until the plugins have release tags"

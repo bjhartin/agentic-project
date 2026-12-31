@@ -6,7 +6,7 @@ set -euo pipefail
 
 # Every pin is an exact version preceded by a `# renovate:` annotation; renovate.json has one
 # regex manager for them (see scripts/check-renovate.sh). Only unzip (OS plumbing) is unpinned.
-# renovate: datasource=node-version depName=node
+# renovate: datasource=node-version depName=node versioning=node extractVersion=^v?(?<version>.+)$
 NODE_VERSION=24.24.0
 # renovate: datasource=github-releases depName=adoptium/temurin21-binaries extractVersion=^jdk-(?<version>.+)$
 JDK_VERSION=21.0.13.1+2

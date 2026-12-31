@@ -30,6 +30,18 @@
       "prBodyNotes": ["Vendored skill update: review the apm.lock.yaml and .agents/skills diff against the plugin CHANGELOG. The apm audit check must pass."]
     },
     {
+      "description": "Scala 3 LTS line only (3.3.x); moving to a newer line is a deliberate migration",
+      "matchManagers": ["sbt"],
+      "matchDepNames": ["scala"],
+      "allowedVersions": "/^3\\.3\\./"
+    },
+    {
+      "description": "sbt 2 is a migration, not a bump: stay on 1.x in project/build.properties",
+      "matchManagers": ["sbt"],
+      "matchFileNames": ["project/build.properties"],
+      "allowedVersions": "/^1\\./"
+    },
+    {
       "description": "required_version is a minimum constraint, not a pin; the CLI pin lives in install-tools.sh",
       "matchManagers": ["terraform"],
       "matchDepTypes": ["required_version"],
