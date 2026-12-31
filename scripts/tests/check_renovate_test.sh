@@ -125,3 +125,8 @@ test_disabled_terraform_required_version_passes() {
   edit_report '.repositories.local.packageFiles.terraform[0].deps += [{"depName":"hashicorp/terraform","depType":"required_version","skipReason":"disabled"}]'
   assert_contains "OK: every dependency is pinned" "$(run_check)"
 }
+
+test_pinned_installs_after_option_terminator_pass() {
+  echo 'npm install -g -- a@1.2.3; npm install -g b@1.2.3' >> "$T/scripts/install-tools.sh"
+  assert_contains "OK: every dependency is pinned" "$(run_check)"
+}

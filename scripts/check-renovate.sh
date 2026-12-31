@@ -74,7 +74,7 @@ npm_files=$(ls scripts/*.sh .github/workflows/*.yml 2>/dev/null | grep -vE '^scr
       n = split(line, w, /[[:space:]]+/); mode = ""; seen = 0; dd = 0
       for (i = 1; i <= n; i++) {
         t = w[i]
-        if (t == ";") { mode = ""; continue }
+        if (t == ";") { mode = ""; dd = 0; continue }
         if (mode == "") {
           if (t == "npx") { mode = "exec"; seen = 0 }
           else if (t == "npm" && w[i+1] ~ /^(install|i|add)$/) { mode = "install"; i++ }
