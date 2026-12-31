@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  "enabledManagers": [
+    "apm",
+    "custom.regex",
+    "dockerfile",
+    "github-actions",
+    "sbt",
+    "scalafmt",
+    "terraform"
+  ],
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "customManagers": [
+    {
+      "description": "Exact pins annotated with '# renovate: datasource=... depName=...' (install-tools.sh, workflows)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/install-tools\\.sh$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\n\\s*[A-Za-z0-9_-]+[=:] ?\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "APM skill bumps regenerate the vendored .agents/skills copies: never auto-merge, a human reviews the lockfile diff next to the plugin CHANGELOG",
+      "matchManagers": ["apm"],
+      "automerge": false,
+      "labels": ["apm", "needs-human-review"],
+      "prBodyNotes": ["Vendored skill update: review the apm.lock.yaml and .agents/skills diff against the plugin CHANGELOG. The apm audit check must pass."]
+    },
+    {
+      "description": "required_version is a minimum constraint, not a pin; the CLI pin lives in install-tools.sh",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
+      "enabled": false
+    }
+  ]
+}
