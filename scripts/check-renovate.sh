@@ -30,9 +30,9 @@ if [ -z "$report" ]; then
     || { echo "FAIL: renovate did not run (is it on PATH?)"; exit 1; }
 fi
 
-# manager<TAB>file<TAB>depName<TAB>skipReason
+# manager<TAB>file<TAB>depName<TAB>skipReason<TAB>depType
 deps="$(jq -r '.repositories[].packageFiles | to_entries[] | .key as $m | .value[] | .packageFile as $f
-  | .deps[] | [$m, $f, .depName, (.skipReason // "")] | @tsv' "$report")"
+  | .deps[] | [$m, $f, .depName, (.skipReason // ""), (.depType // "")] | @tsv' "$report")"
 
 pin_files=$(ls scripts/install-tools.sh .github/workflows/*.yml 2>/dev/null)
 
@@ -71,7 +71,7 @@ npm_files=$(ls scripts/*.sh .github/workflows/*.yml 2>/dev/null | grep -vE '^scr
     /^[[:space:]]*#/ { next }
     {
       line = $0; gsub(/[;|&]+/, " ; ", line)
-      n = split(line, w, /[[:space:]]+/); mode = ""; seen = 0
+      n = split(line, w, /[[:space:]]+/); mode = ""; seen = 0; dd = 0
       for (i = 1; i <= n; i++) {
         t = w[i]
         if (t == ";") { mode = ""; continue }
@@ -81,10 +81,10 @@ npm_files=$(ls scripts/*.sh .github/workflows/*.yml 2>/dev/null | grep -vE '^scr
           else if (t == "npm" && w[i+1] == "exec") { mode = "exec"; seen = 0; i++ }
           continue
         }
-        if (t == "--") { mode = ""; continue }
-        if (t == "-p" || t == "--package") { check(w[++i]); seen = 1; continue }
-        if (t ~ /^--package=/) { sub(/^--package=/, "", t); check(t); seen = 1; continue }
-        if (t ~ /^-/) continue
+        if (t == "--") { dd = 1; continue }
+        if (!dd && (t == "-p" || t == "--package")) { check(w[++i]); seen = 1; continue }
+        if (!dd && t ~ /^--package=/) { sub(/^--package=/, "", t); check(t); seen = 1; continue }
+        if (!dd && t ~ /^-/) continue
         if (mode == "install") check(t)
         else if (!seen) { check(t); seen = 1 }
       }
@@ -108,7 +108,7 @@ for f in .github/workflows/*.yml; do [ -f "$f" ] && expect github-actions "$f"; 
 for f in infra/*/versions.tf; do [ -f "$f" ] && expect terraform "$f"; done
 
 # 4. skip reasons: github-token-required is local-only noise; provider usage blocks have no version
-bad_skips="$(printf '%s\n' "$deps" | awk -F'\t' '$4 != "" && $4 != "github-token-required" && $4 != "unspecified-version" && $4 != "unversioned-reference" && $4 != "disabled"')"
+bad_skips="$(printf '%s\n' "$deps" | awk -F'\t' '$4 != "" && $4 != "github-token-required" && $4 != "unspecified-version" && $4 != "unversioned-reference" && !($4 == "disabled" && $1 == "terraform" && $5 == "required_version")')"
 [ -z "$bad_skips" ] || fail "dependencies skipped by Renovate: $(printf '%s' "$bad_skips" | tr '\t\n' ' :')"
 printf '%s\n' "$deps" | awk -F'\t' '$1=="apm" && $4=="unversioned-reference"' | grep -q . \
   && warn "apm.yml pins skills by commit SHA; Renovate cannot bump them until the plugins have release tags"

@@ -70,7 +70,7 @@ test_mixed_pinned_and_unpinned_npm_install_fails() {
 
 test_floating_npx_forms_fail() {
   local f
-  for f in 'npx --yes redocly build-docs' 'npx --yes "@redocly/cli" build-docs' 'npx @redocly/cli@2 build-docs' 'npm exec -p foo@latest -- foo'; do
+  for f in 'npx --yes redocly build-docs' 'npx --yes "@redocly/cli" build-docs' 'npx @redocly/cli@2 build-docs' 'npm exec -p foo@latest -- foo' 'npm install -g -- foo' 'npm exec -- @redocly/cli build-docs'; do
     echo "        $f" > "$T/.github/workflows/n.yml"
     assert_contains "unpinned npm package" "$(run_check)"
   done
@@ -114,4 +114,14 @@ test_updates_flag_lists_proposed_bumps() {
 test_unexpected_skip_reason_fails() {
   edit_report '.repositories.local.packageFiles.sbt[0].deps[0].skipReason="invalid-version"'
   assert_contains "skipped by Renovate" "$(run_check)"
+}
+
+test_disabled_tool_fails() {
+  edit_report '.repositories.local.packageFiles.regex[0].deps[0].skipReason="disabled"'
+  assert_contains "skipped by Renovate" "$(run_check)"
+}
+
+test_disabled_terraform_required_version_passes() {
+  edit_report '.repositories.local.packageFiles.terraform[0].deps += [{"depName":"hashicorp/terraform","depType":"required_version","skipReason":"disabled"}]'
+  assert_contains "OK: every dependency is pinned" "$(run_check)"
 }
