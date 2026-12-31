@@ -5,6 +5,7 @@ name: Copilot setup steps
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/workflows/copilot-setup-steps.yml
       - scripts/install-tools.sh
