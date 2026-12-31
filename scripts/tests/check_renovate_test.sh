@@ -86,6 +86,11 @@ test_unmanaged_file_fails() {
   assert_contains "infra/x/versions.tf is not managed by Renovate" "$(run_check)"
 }
 
+test_updates_flag_lists_proposed_bumps() {
+  edit_report '.repositories.local.packageFiles.sbt[0].deps[0].currentValue="1.0" | .repositories.local.packageFiles.sbt[0].deps[0].updates=[{"newVersion":"2.0"}]'
+  assert_contains "build.sbt" "$(CHECK_ROOT="$T" RENOVATE_REPORT="$T/report.json" "$SCRIPT" --updates 2>&1 | grep -A3 'proposed updates')"
+}
+
 test_unexpected_skip_reason_fails() {
   edit_report '.repositories.local.packageFiles.sbt[0].deps[0].skipReason="invalid-version"'
   assert_contains "skipped by Renovate" "$(run_check)"

@@ -5,8 +5,13 @@
 #   - something floats (latest, unversioned npm install, unpinned action/image/runner, apt package)
 #   - a managed file kind is absent from the Renovate report, or a dependency is skipped for an
 #     unexpected reason
+# Usage: check-renovate.sh [--updates]   (--updates also prints the bumps Renovate would propose;
+#   needs a GitHub token in GITHUB_COM_TOKEN or GH_TOKEN for version lookups)
 # Env: CHECK_ROOT (tree to check, default repo root), RENOVATE_REPORT (use this report, skip running).
 set -uo pipefail
+
+SHOW_UPDATES=0
+[ "${1:-}" = "--updates" ] && SHOW_UPDATES=1
 
 ROOT="${CHECK_ROOT:-$(git rev-parse --show-toplevel)}"
 cd "$ROOT"
@@ -19,6 +24,8 @@ report="${RENOVATE_REPORT:-}"
 if [ -z "$report" ]; then
   report="$(mktemp)"
   trap 'rm -f "$report"' EXIT
+  [ "$SHOW_UPDATES" -eq 1 ] && export GITHUB_COM_TOKEN="${GITHUB_COM_TOKEN:-${GH_TOKEN:-}}"
+  [ "$SHOW_UPDATES" -eq 1 ] && [ -z "${GITHUB_COM_TOKEN:-}" ] && warn "no GITHUB_COM_TOKEN/GH_TOKEN: GitHub-hosted pins will show no updates"
   LOG_LEVEL=error renovate --platform=local --report-type=file --report-path="$report" >/dev/null 2>&1 \
     || { echo "FAIL: renovate did not run (is it on PATH?)"; exit 1; }
 fi
@@ -74,5 +81,13 @@ bad_skips="$(printf '%s\n' "$deps" | awk -F'\t' '$4 != "" && $4 != "github-token
 [ -z "$bad_skips" ] || fail "dependencies skipped by Renovate: $(printf '%s' "$bad_skips" | tr '\t\n' ' :')"
 printf '%s\n' "$deps" | awk -F'\t' '$1=="apm" && $4=="unversioned-reference"' | grep -q . \
   && warn "apm.yml pins skills by commit SHA; Renovate cannot bump them until the plugins have release tags"
+
+if [ "$SHOW_UPDATES" -eq 1 ]; then
+  echo "--- proposed updates (manager, file, dependency, current -> new) ---"
+  jq -r '.repositories[].packageFiles | to_entries[] | .key as $m | .value[] | .packageFile as $f | .deps[]
+    | select((.updates // []) | length > 0)
+    | [$m, $f, .depName, .currentValue, ((.updates | map(.newVersion // .newValue // .newDigest) | join(", ")))] | @tsv' "$report" \
+    | sort | column -t -s "$(printf '\t')"
+fi
 
 if [ "$FAILS" -eq 0 ]; then echo "OK: every dependency is pinned and detected by Renovate"; else echo "$FAILS problem(s)"; exit 1; fi
