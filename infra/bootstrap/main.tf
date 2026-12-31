@@ -105,11 +105,12 @@ resource "aws_iam_role" "ci" {
   assume_role_policy = each.value.json
 }
 
-# Plan runs with -lock=false, so read-only is enough; apply also writes state and the native lock file.
+# Plan runs with -lock=false, so read-only is enough; apply also writes state and creates/deletes the native
+# lock file. Delete is limited to *.tflock so a state object can never be deleted (or hidden by a delete marker).
 data "aws_iam_policy_document" "access" {
   for_each = {
     plan  = ["s3:GetObject"]
-    apply = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    apply = ["s3:GetObject", "s3:PutObject"]
   }
 
   statement {
@@ -119,6 +120,14 @@ data "aws_iam_policy_document" "access" {
   statement {
     actions   = each.value
     resources = [local.state_arn]
+  }
+
+  dynamic "statement" {
+    for_each = each.key == "apply" ? [1] : []
+    content {
+      actions   = ["s3:DeleteObject"]
+      resources = ["${local.state_arn}.tflock"]
+    }
   }
 }
 

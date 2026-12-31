@@ -23,3 +23,5 @@ Fresh repo: `terraform import github_repository.this <name>`, then `terraform pl
 3. `terraform plan` must show no changes; then delete the local `terraform.tfstate*` files.
 
 Applied: bucket `bjhartin-agentic-project-tfstate` (us-east-1); CI roles `arn:aws:iam::624205428500:role/agentic-project-tf-plan` (PR plans, read-only, use `-lock=false`) and `...-tf-apply` (apply from the `infra` environment). `infra/github` state is migrated to `s3://bjhartin-agentic-project-tfstate/github/terraform.tfstate`.
+
+The apply role trusts any job running in the `infra` GitHub environment, so that environment must have a required reviewer and be restricted to `main` (created with the apply workflow, not here). The apply role can delete only `*.tflock` objects, never state.
