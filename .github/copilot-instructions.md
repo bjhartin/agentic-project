@@ -40,6 +40,7 @@ Layout:
 
 How we work:
 - Everything through code (IaC, scripts, config); one PR per concern; squash-merge; the user says when to push/merge.
+- Raising a PR includes iterating with the cloud agent: request the managed Copilot code review, read every comment, fix valid findings (or reject with a reason), reply on the threads, push, and re-request until a round has no new valid findings (cap 5 rounds). Merging stays with the user.
 - Skills are changed only via `building-block-skill`: requirement → check → eval, version bump, CHANGELOG. Never edit a skill ad hoc.
 - Each skill run logs start/finish (time, loops) to Datadog with `scripts/bb-log.sh`; `scripts/bb-report.sh` summarizes.
 - Every building-block skill ends with a retrospective that files improvement proposals as GitHub issues via `scripts/bb-propose.sh` (never asking or waiting). The user approves one by assigning it to Copilot.
