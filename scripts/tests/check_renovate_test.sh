@@ -58,7 +58,27 @@ test_latest_fails() {
 
 test_unpinned_npm_install_fails() {
   echo 'npm install -g foo' >> "$T/scripts/install-tools.sh"
-  assert_contains "unpinned npm install" "$(run_check)"
+  assert_contains "unpinned npm package" "$(run_check)"
+}
+
+test_mixed_pinned_and_unpinned_npm_install_fails() {
+  echo 'npm install -g "a@${A_VERSION}" "@redocly/cli" "b@1.2.3"' >> "$T/scripts/install-tools.sh"
+  local out; out="$(run_check)"
+  assert_contains "unpinned npm package (need name@x.y.z or name@\${VAR}): @redocly/cli" "$out"
+  assert_not_contains "b@1.2.3" "$out"
+}
+
+test_floating_npx_forms_fail() {
+  local f
+  for f in 'npx --yes redocly build-docs' 'npx --yes "@redocly/cli" build-docs' 'npx @redocly/cli@2 build-docs' 'npm exec -p foo@latest -- foo'; do
+    echo "        $f" > "$T/.github/workflows/n.yml"
+    assert_contains "unpinned npm package" "$(run_check)"
+  done
+}
+
+test_pinned_npx_passes() {
+  echo '        npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" build-docs a.yaml --output b' >> "$T/.github/workflows/w.yml"
+  assert_contains "OK: every dependency is pinned" "$(run_check)"
 }
 
 test_unpinned_apt_package_fails() {

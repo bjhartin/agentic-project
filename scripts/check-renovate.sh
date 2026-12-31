@@ -50,8 +50,6 @@ done
 # 2. nothing floats
 [ -f scripts/install-tools.sh ] && {
   grep -n 'latest' scripts/install-tools.sh | sed 's/^/FAIL: install-tools.sh floats (latest): /' | grep . && FAILS=$((FAILS + 1))
-  grep -nE 'npm install' scripts/install-tools.sh | grep -vE '@\$\{[A-Z_]+\}' \
-    | sed 's/^/FAIL: install-tools.sh unpinned npm install: /' | grep . && FAILS=$((FAILS + 1))
   grep -nE 'apt_install [a-z]' scripts/install-tools.sh | grep -vE 'apt_install unzip$' \
     | sed 's/^/FAIL: install-tools.sh unpinned apt package (only unzip allowed): /' | grep . && FAILS=$((FAILS + 1))
 }
@@ -59,8 +57,41 @@ grep -nE 'uses: [^@]+@' .github/workflows/*.yml 2>/dev/null | grep -vE '@[0-9a-f
   | sed 's/^/FAIL: action not pinned to a commit SHA: /' | grep . && FAILS=$((FAILS + 1))
 grep -nE 'runs-on:.*(latest)' .github/workflows/*.yml 2>/dev/null \
   | sed 's/^/FAIL: floating runner: /' | grep . && FAILS=$((FAILS + 1))
-grep -nE '(npx|npm exec)[^|]*@[a-z/-]+( |$)' .github/workflows/*.yml scripts/*.sh 2>/dev/null \
-  | sed 's/^/FAIL: unpinned npx: /' | grep . && FAILS=$((FAILS + 1))
+# every npm package argument (npm install/i/add: all; npx/npm exec: the executed one, or -p/--package)
+# must be name@<exact x.y.z> or name@${VAR}
+npm_files=$(ls scripts/*.sh .github/workflows/*.yml 2>/dev/null | grep -vE '^scripts/check-renovate\.sh$')
+[ -n "$npm_files" ] && {
+  # shellcheck disable=SC2086
+  npm_bad="$(awk '
+    function check(tok,   t) {
+      t = tok; gsub(/["\x27]/, "", t)
+      if (t !~ /^@?[a-z0-9._~-]+(\/[a-z0-9._~-]+)?@([0-9]+\.[0-9]+\.[0-9]+([-+][A-Za-z0-9.+-]+)?|\$\{[A-Za-z0-9_]+\})$/)
+        printf "FAIL: %s:%d: unpinned npm package (need name@x.y.z or name@${VAR}): %s\n", FILENAME, FNR, t
+    }
+    /^[[:space:]]*#/ { next }
+    {
+      line = $0; gsub(/[;|&]+/, " ; ", line)
+      n = split(line, w, /[[:space:]]+/); mode = ""; seen = 0
+      for (i = 1; i <= n; i++) {
+        t = w[i]
+        if (t == ";") { mode = ""; continue }
+        if (mode == "") {
+          if (t == "npx") { mode = "exec"; seen = 0 }
+          else if (t == "npm" && w[i+1] ~ /^(install|i|add)$/) { mode = "install"; i++ }
+          else if (t == "npm" && w[i+1] == "exec") { mode = "exec"; seen = 0; i++ }
+          continue
+        }
+        if (t == "--") { mode = ""; continue }
+        if (t == "-p" || t == "--package") { check(w[++i]); seen = 1; continue }
+        if (t ~ /^--package=/) { sub(/^--package=/, "", t); check(t); seen = 1; continue }
+        if (t ~ /^-/) continue
+        if (mode == "install") check(t)
+        else if (!seen) { check(t); seen = 1 }
+      }
+    }
+  ' $npm_files)"
+  [ -n "$npm_bad" ] && { echo "$npm_bad"; FAILS=$((FAILS + 1)); }
+}
 grep -nE '^FROM ' .devcontainer/Dockerfile 2>/dev/null | grep -v '@sha256:' \
   | sed 's/^/FAIL: base image not pinned by digest: /' | grep . && FAILS=$((FAILS + 1))
 

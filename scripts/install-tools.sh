@@ -8,7 +8,7 @@ set -euo pipefail
 # regex manager for them (see scripts/check-renovate.sh). Only unzip (OS plumbing) is unpinned.
 # renovate: datasource=node-version depName=node versioning=node extractVersion=^v?(?<version>.+)$
 NODE_VERSION=24.24.0
-# renovate: datasource=github-releases depName=adoptium/temurin21-binaries extractVersion=^jdk-(?<version>.+)$
+# renovate: datasource=github-releases depName=adoptium/temurin21-binaries versioning=loose extractVersion=^jdk-(?<version>.+)$
 JDK_VERSION=21.0.13.1+2
 # renovate: datasource=github-tags depName=aws/aws-cli
 AWS_CLI_VERSION=2.43.3
