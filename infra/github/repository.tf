@@ -3,7 +3,7 @@
 # can now be added (public repos support them).
 resource "github_repository" "this" {
   name               = var.repository
-  visibility         = "public"
+  visibility         = var.visibility
   has_issues         = true
   has_projects       = true
   has_wiki           = false
