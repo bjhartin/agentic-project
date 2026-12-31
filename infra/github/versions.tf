@@ -8,6 +8,6 @@ terraform {
     }
   }
 
-  # Local state for now, like infra/datadog; move to a remote backend before sharing.
-  backend "local" {}
+  # Remote state (S3, native lock file); bucket/key/region come from backend.hcl, see infra/README.md.
+  backend "s3" {}
 }
