@@ -1,0 +1,5 @@
+.git
+.worktrees
+secrets
+.env
+target

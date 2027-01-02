@@ -1,0 +1,9 @@
+{
+  "name": "fixture",
+  "build": { "context": "..", "dockerfile": "Dockerfile" },
+  "containerEnv": {
+    "AWS_PROFILE": "${localEnv:AWS_PROFILE}",
+    "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}"
+  },
+  "remoteUser": "root"
+}
