@@ -16,7 +16,7 @@ function offline() {
 }
 
 # Non-comment lines of a file (comments may mention forbidden words).
-function active() { grep -vE '^[[:space:]]*(#|//)' "$1" 2>/dev/null; }
+function active() { grep -hvE '^[[:space:]]*(#|//)' "$@" 2>/dev/null; }
 # Line number of the first non-comment line matching a pattern, empty if none.
 function first_line() { active "$2" | grep -nE "$1" | head -1 | cut -d: -f1; }
 
@@ -112,10 +112,65 @@ function test_dev_sh_warm_path_skips_cold_only_work() {
   assert_equals "" "$bad" "These must come after the container_running gate (warm runs do only the exec)"
 }
 
-function test_dev_sh_loads_aws_secrets_without_printing_them() {
-  assert_not_equals "" "$(first_line 'secrets/aws\.secrets' $DEV)" "dev.sh must load secrets/aws.secrets for the command it runs"
+function test_dev_sh_injects_short_lived_aws_creds_by_name_except_for_copilot() {
+  assert_not_equals "" "$(first_line 'scripts/aws-env\.sh' $DEV)" "dev.sh must get AWS credentials from the one helper scripts/aws-env.sh"
+  assert_not_equals "" "$(first_line '!= copilot' $DEV)" "dev.sh must not give the copilot agent credentials"
   assert_not_equals "" "$(first_line 'unset AWS_PROFILE' $DEV)" "dev.sh must drop an empty AWS_PROFILE"
-  assert_equals "" "$(active $DEV | grep -E 'secrets/' | grep -E '(^|[^a-z])(cat|echo|printf|tee|head|tail)( |$)|set -x|xtrace')" "dev.sh must never print or trace the contents of secrets/"
+  assert_not_equals "" "$(first_line 'docker exec.*"\$\{aws_env\[@\]\}"' $DEV)" "credentials must reach the container through docker exec -e NAME (aws_env)"
+  assert_equals "" "$(active $DEV | grep -E -e '-e +"?AWS_[A-Z_]+=|--env-file|secrets/aws')" "credentials must not be passed by value in argv, from an env file or from secrets/"
+  assert_equals "" "$(active $DEV | grep -E 'creds|aws_env|AWS_' | grep -E '(^|[^a-z])(cat|echo|printf|tee|head|tail)( |$)|set -x|xtrace')" "dev.sh must never print or trace credentials"
+}
+
+function test_no_long_lived_aws_keys_are_read_mounted_or_baked_in() {
+  local f
+  assert_equals "" "$(active $DEV scripts/aws-env.sh | grep -E 'aws\.secrets|\.aws/(credentials|config)|AWS_SHARED_CREDENTIALS_FILE')" "Credentials come from the host SSO login only; no key file is read"
+  assert_equals "" "$(active $DC | grep -E '\.aws|secrets|AWS_(ACCESS|SECRET|SESSION)')" "devcontainer.json must not mount or set AWS material"
+  assert_equals "" "$(active $DF | grep -E '^(ENV|ARG|COPY|ADD)' | grep -E '\.aws|secrets|AWS_(ACCESS|SECRET|SESSION)')" "The image must not bake in AWS material"
+  for f in $DEV scripts/aws-env.sh; do
+    assert_equals "" "$(active $f | grep -E 'AWS_SECRET_ACCESS_KEY=[A-Za-z0-9/+=]{8,}')" "$f holds a literal secret"
+  done
+}
+
+# Runs scripts/aws-env.sh against a fake `aws` on PATH (FAKE_AWS_MODE: ok | long_lived | fail); never touches real AWS.
+function run_aws_env() {
+  local d out rc
+  d=$(mktemp -d)
+  cat > "$d/aws" <<'FAKE'
+#!/usr/bin/env bash
+case "$*" in
+  *"get region"*) echo us-east-1 ;;
+  *export-credentials*)
+    case "$FAKE_AWS_MODE" in
+      ok) printf 'export AWS_ACCESS_KEY_ID=ASIAFAKEKEYID000\nexport AWS_SECRET_ACCESS_KEY=fakeSecretValue0000\nexport AWS_SESSION_TOKEN=fakeTokenValue0000\nexport AWS_CREDENTIAL_EXPIRATION=2099-01-01T00:00:00Z\n' ;;
+      long_lived) printf 'export AWS_ACCESS_KEY_ID=AKIAFAKEKEYID000\nexport AWS_SECRET_ACCESS_KEY=fakeSecretValue0000\n' ;;
+      *) echo "Unable to locate credentials fakeSecretValue0000" >&2; exit 255 ;;
+    esac ;;
+esac
+FAKE
+  chmod +x "$d/aws"
+  out=$(PATH="$d:$PATH" FAKE_AWS_MODE=$1 TMPDIR=$d scripts/aws-env.sh 2>&1); rc=$?
+  rm -rf "$d"
+  echo "$rc"; echo "$out"
+}
+
+function test_aws_env_emits_only_short_lived_credentials() {
+  local res rc out
+  res=$(run_aws_env ok); rc=$(head -1 <<<"$res"); out=$(tail -n +2 <<<"$res")
+  assert_equals 0 "$rc" "aws-env.sh must succeed for valid SSO credentials"
+  assert_equals "" "$(echo "$out" | grep -vE '^export (AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|AWS_CREDENTIAL_EXPIRATION|AWS_REGION)=[A-Za-z0-9/+=:._-]+$')" "Output must be only export lines for the AWS_* contract names"
+  assert_equals 1 "$(echo "$out" | grep -c '^export AWS_CREDENTIAL_EXPIRATION=')" "Output must carry an expiry"
+  res=$(run_aws_env long_lived)
+  assert_not_equals 0 "$(head -1 <<<"$res")" "Credentials without a session token and expiry (long-lived keys) must be refused"
+}
+
+function test_aws_env_fails_fast_with_a_login_hint_and_never_prints_secrets() {
+  local res rc out
+  res=$(run_aws_env fail); rc=$(head -1 <<<"$res"); out=$(tail -n +2 <<<"$res")
+  assert_not_equals 0 "$rc" "aws-env.sh must fail when not logged in"
+  assert_not_equals "" "$(echo "$out" | grep 'aws sso login --profile')" "The failure must tell the user to run 'aws sso login --profile <name>'"
+  assert_equals "" "$(echo "$out" | grep 'fakeSecretValue')" "A credential value must never appear in output on failure"
+  res=$(run_aws_env long_lived)
+  assert_equals "" "$(echo "$res" | grep 'fakeSecretValue')" "A credential value must never appear in output when refusing long-lived keys"
 }
 
 function test_dev_sh_network_calls_are_bounded_and_probe_first() {
@@ -176,4 +231,13 @@ function test_gitleaks_finds_no_secrets() {
   local bad="" d
   for d in .devcontainer scripts; do gitleaks detect --no-git --source "$d" >/dev/null 2>&1 || bad="$bad $d"; done
   assert_equals "" "$bad" "gitleaks must find no secrets in the dev environment files (secrets/ is gitignored and not scanned)"
+}
+
+# Live (tool-delegated): run via `scripts/dev.sh` after `aws sso login`, so the short-lived credentials are in the environment.
+function test_container_gets_aws_credentials_only_as_env_vars() {
+  local root; root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+  assert_equals "" "$([ -e "$HOME/.aws" ] && echo present)" "The container must have no ~/.aws (credentials are env vars only)"
+  assert_equals "" "$(ls "$root/secrets/aws.secrets" 2>/dev/null)" "A long-lived key file in the workspace is readable by container processes; delete it"
+  assert_not_equals "" "${AWS_CREDENTIAL_EXPIRATION:-}" "No short-lived credentials in the environment: run 'aws sso login --profile <name>' on the host, then run this through scripts/dev.sh"
+  [[ -z "${AWS_CREDENTIAL_EXPIRATION:-}" ]] || assert_equals 1 "$([ "$(date -u +%s)" -lt "$(date -d "$AWS_CREDENTIAL_EXPIRATION" +%s)" ] && echo 1 || echo 0)" "The credentials have expired: log in again"
 }

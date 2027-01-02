@@ -17,5 +17,11 @@ if ! container_running; then
 fi
 
 export GIT_DIR="/workspaces/x/.git/worktrees/w" GIT_WORK_TREE="/workspaces/x"
-inner='unset AWS_PROFILE; if [ -f secrets/aws.secrets ]; then set -a; . secrets/aws.secrets; set +a; fi; exec "$@"'
-exec docker exec -e GIT_DIR -e GIT_WORK_TREE "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" bash -c "$inner" _ "$@"
+inner='unset AWS_PROFILE; exec "$@"'
+aws_env=()
+if [ "${1##*/}" != copilot ]; then
+  creds=$(scripts/aws-env.sh) || exit 1
+  eval "$creds"
+  while read -r _ kv; do aws_env+=(-e "${kv%%=*}"); done <<<"$creds"
+fi
+exec docker exec -e GIT_DIR -e GIT_WORK_TREE "${aws_env[@]}" "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" bash -c "$inner" _ "$@"

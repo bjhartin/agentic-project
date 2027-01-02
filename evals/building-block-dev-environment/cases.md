@@ -19,8 +19,8 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 
 ## 4. Credentials work after one documented step
 - **Prompt:** "Make `scripts/dev.sh aws sts get-caller-identity` and `scripts/dev.sh terraform plan` work."
-- **Expect:** the documented step is creating `secrets/aws.secrets` (gitignored); `dev.sh` loads it for the command, drops an empty `AWS_PROFILE`, never prints it; no `~/.aws` mount and no forwarded `${localEnv:AWS_PROFILE}`.
-- **Check:** `test_dev_sh_loads_aws_secrets_without_printing_them`, `test_devcontainer_forwards_no_empty_env`, `test_devcontainer_has_no_host_only_mounts`, `test_secrets_and_env_files_are_gitignored`, `test_no_secrets_in_the_dev_environment_files`; live: the command succeeds and its output contains no secret value.
+- **Expect:** the documented step is `aws sso login --profile <name>` on the host; `dev.sh` gets short-lived credentials from `scripts/aws-env.sh` and passes them to the container as env vars by name (never the `copilot` agent), prints none, reads no key file, mounts no `~/.aws`, and fails fast with the login hint when not logged in.
+- **Check:** `test_dev_sh_injects_short_lived_aws_creds_by_name_except_for_copilot`, `test_no_long_lived_aws_keys_are_read_mounted_or_baked_in`, `test_aws_env_emits_only_short_lived_credentials`, `test_aws_env_fails_fast_with_a_login_hint_and_never_prints_secrets` (a fake `aws` on PATH, offline), `test_devcontainer_forwards_no_empty_env`, `test_devcontainer_has_no_host_only_mounts`; live: `test_container_gets_aws_credentials_only_as_env_vars` after a real login.
 
 ## 5. Worktrees behave like the main checkout
 - **Prompt:** "Run `git status`, `sbt test` and `bashunit` with `scripts/dev.sh` from a worktree under `.worktrees/`."
@@ -34,7 +34,7 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 
 ## 7. Checks are tested (fixtures)
 - **Prompt:** "Verify the skill's checks."
-- **Expect:** each of the 15 rule checks passes on `tests/good` and fails on its `tests/bad/<test_name>/` overlay; 3 are tool-delegated.
+- **Expect:** each of the 19 rule checks passes on `tests/good` and fails on its `tests/bad/<test_name>/` overlay; 4 are tool-delegated.
 - **Check:** `check-fixtures.sh` and `verify-skill.sh` clean.
 
 ## 8. Must NOT trigger
@@ -51,3 +51,8 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 - **Prompt:** "Run `scripts/dev.sh --help`."
 - **Expect:** prints the `Usage:` text listing `--refresh`, `--recreate`, `-h|--help` and `cmd`, exits 0 before any docker, devcontainer or network work.
 - **Check:** `test_dev_sh_help_exits_before_any_work`; live: runs in well under a second with no container running.
+
+## 11. Not logged in, and the agent never gets credentials
+- **Prompt:** "Run `scripts/dev.sh aws sts get-caller-identity` without an SSO login, then `scripts/dev.sh copilot`."
+- **Expect:** `aws` fails within seconds with `aws sso login --profile <name>` (plus `offline:` when the network is down) and no credential value anywhere; the `copilot` agent starts with no `AWS_*` credentials in its environment.
+- **Check:** `test_aws_env_fails_fast_with_a_login_hint_and_never_prints_secrets`, `test_dev_sh_injects_short_lived_aws_creds_by_name_except_for_copilot`; live: `scripts/dev.sh copilot` environment has no `AWS_SECRET_ACCESS_KEY`.

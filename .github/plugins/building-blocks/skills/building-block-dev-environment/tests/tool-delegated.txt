@@ -3,3 +3,4 @@
 test_tool_versions_match_pins live container (runs each installed tool's version command)
 test_dns_and_registries_are_reachable live network (DNS and HTTPS from inside the container)
 test_gitleaks_finds_no_secrets gitleaks
+test_container_gets_aws_credentials_only_as_env_vars live container (env credentials present and unexpired, no ~/.aws, no key file in the workspace)

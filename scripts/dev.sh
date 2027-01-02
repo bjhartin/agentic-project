@@ -8,8 +8,9 @@
 # worktree builds nothing and starts nothing: the command just runs with its working directory mapped.
 # Warm path (container running) is a single `docker exec`. Start-up work (Datadog key check, gh token, git identity,
 # `devcontainer up`) runs only when the container is not running, or with --refresh; --recreate (host only) rebuilds it.
-# Secrets live in the gitignored .env (read here and by scripts per call) and secrets/aws.secrets (AWS keys, sourced
-# for the command only; never printed). Nothing secret is container config.
+# Secrets live in the gitignored .env (read here and by scripts per call). AWS: every command except the `copilot` agent
+# gets short-lived SSO credentials from scripts/aws-env.sh (host login), passed by name as environment only; no key file
+# is read, mounted or printed. `aws` and `terraform` fail fast when not logged in; other commands just run without them.
 set -euo pipefail
 
 case "${1:-}" in -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac
@@ -21,7 +22,6 @@ rel=${PWD#"$root"}; [ "$rel" != "$PWD" ] || rel=""
 wt_rel=""; name=""
 case "$rel" in /.worktrees/*) name=${rel#/.worktrees/}; name=${name%%/*}; wt_rel=/.worktrees/$name ;; esac
 workdir=$cr$rel; wt=$cr$wt_rel
-secrets=$cr/secrets/aws.secrets
 
 if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
 
@@ -36,17 +36,29 @@ mode=""
 case "${1:-}" in --recreate|--refresh) mode=${1#--}; shift ;; esac
 [ $# -gt 0 ] || set -- copilot
 
-# Drops an empty AWS_PROFILE and any inherited scripts/bin (else the main and worktree copilot wrappers call each other),
-# then sources the AWS keys if present (never shown), except for the agent itself, which must not see credentials.
-inner='wt=$1; s=$2; shift 2; unset AWS_PROFILE
+# Drops an empty AWS_PROFILE and any inherited scripts/bin (else the main and worktree copilot wrappers call each other).
+inner='wt=$1; shift; unset AWS_PROFILE
 PATH=$(printf %s "$PATH" | tr ":" "\n" | grep -vE "/scripts/bin$" | paste -sd:); export PATH="$wt/scripts/bin:$PATH"
-if [ -f "$s" ] && [ "${1##*/}" != copilot ]; then set -a; . "$s"; set +a; fi
 exec "$@"'
 
-# Already inside the container: the same environment, without docker.
+# Already inside the container: the same environment, without docker (credentials only arrive from the host).
 if [ -f /.dockerenv ]; then
   [ "$mode" != recreate ] || { echo "--recreate must be run on the host; the container can't recreate itself." >&2; exit 1; }
-  exec bash -c "$inner" _ "$wt" "$secrets" "$@"
+  exec bash -c "$inner" _ "$wt" "$@"
+fi
+
+# Short-lived credentials for everything except the agent; the values stay in this process's environment and reach the
+# container by name (`docker exec -e NAME`), never in argv, a file or the image.
+aws_env=()
+if [ "${1##*/}" != copilot ]; then
+  case "${1##*/}" in
+    aws|terraform) creds=$("$script_root/scripts/aws-env.sh") || exit 1 ;;
+    *) creds=$(AWS_ENV_QUIET=1 "$script_root/scripts/aws-env.sh" 2>/dev/null) || creds="" ;;
+  esac
+  if [ -n "$creds" ]; then
+    eval "$creds"
+    while read -r _ kv; do aws_env+=(-e "${kv%%=*}"); done <<<"$creds"
+  fi
 fi
 
 container_running() { [ -n "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" ]; }
@@ -77,5 +89,5 @@ if ! container_running || [ -n "$mode" ]; then
 fi
 
 tty=(); [ -t 0 ] && [ -t 1 ] && tty=(-t)
-exec docker exec -i "${tty[@]}" -w "$workdir" -e GIT_DIR -e GIT_WORK_TREE \
-  "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" bash -c "$inner" _ "$wt" "$secrets" "$@"
+exec docker exec -i "${tty[@]}" -w "$workdir" -e GIT_DIR -e GIT_WORK_TREE "${aws_env[@]}" \
+  "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" bash -c "$inner" _ "$wt" "$@"
