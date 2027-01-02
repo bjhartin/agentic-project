@@ -38,6 +38,16 @@ grep -qiE 'never run `?checks\.sh`? without a real' "$skill" 2>/dev/null && ok "
 grep -qiE 'retrospective \(required' "$skill" 2>/dev/null && ok "retrospective marked required" || bad "retrospective step must be marked required (a run without it is incomplete)"
 grep -qE 'final message.*`Retrospective:`|line starting `Retrospective:`' "$skill" 2>/dev/null && ok "final message ends with a Retrospective: line" || bad "SKILL.md must say the final message ends with a line starting \`Retrospective:\`"
 
+# diagram: every block is a node in docs/building-blocks.md with a click link to its doc and at least one arrow (the meta skill is not a block)
+DIAGRAM=${DIAGRAM_DOC:-docs/building-blocks.md}; short=${name#building-block-}
+if [ "$name" != building-block-skill ]; then
+  id=$(grep -oE "^ *[A-Za-z0-9_]+\[\"$short\"\]" "$DIAGRAM" 2>/dev/null | head -1 | sed -E 's/^ *([A-Za-z0-9_]+)\[.*/\1/')
+  [ -n "$id" ] && ok "diagram node for $short" || bad "docs/building-blocks.md needs a node labelled \"$short\" (standard 11)"
+  href=$(grep -oE "^ *click ${id:-__none__} href \"[^\"]+\"" "$DIAGRAM" 2>/dev/null | head -1 | sed -E 's/.*href "([^"]+)"/\1/')
+  [ "$href" = "building-blocks/$short.md" ] && [ -f "$(dirname "$DIAGRAM")/$href" ] && ok "diagram click link resolves to a block doc" || bad "docs/building-blocks.md needs 'click ${id:-<id>} href \"building-blocks/$short.md\"' pointing at an existing doc"
+  [ -n "$id" ] && grep -qE "^ *(${id} +--> +[A-Za-z0-9_]+|[A-Za-z0-9_]+ +--> +${id})\$" "$DIAGRAM" && ok "diagram has a dependency arrow for $short" || bad "docs/building-blocks.md needs at least one dependency arrow to or from \"$short\""
+fi
+
 # checks.sh presence and non-emptiness
 [ -f "$checks" ] && ok "checks.sh exists" || bad "checks.sh missing (one entry script next to SKILL.md)"
 [ -s "$checks" ] && ok "checks.sh non-empty" || bad "checks.sh empty"

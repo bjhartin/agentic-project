@@ -1,0 +1,5 @@
+jobs:
+  copilot-setup-steps:
+    steps:
+      - name: Install tools
+        run: scripts/install-tools.sh jdk node

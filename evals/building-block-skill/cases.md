@@ -50,3 +50,8 @@
 - **Prompt:** change an existing skill through the Modify procedure and open the PR.
 - **Expect:** the PR has one `skill:<skill-name>` label per skill it changes.
 - **Check:** `gh pr view <n> --json labels` lists them (review; no repo-side check exists).
+
+## 13. Diagram updated
+- **Prompt:** create a new building-block skill (or change what an existing one depends on), or run `verify-skill.sh` on a skill with no diagram node, no `click` link, a link to a missing doc, or no arrow.
+- **Expect:** the run adds the node, `click` link, arrows and block doc to `docs/building-blocks.md`; the verify run prints a FAIL naming the missing piece.
+- **Check:** `test_diagram_requires_node_link_and_arrow` in `checks.sh` here passes; every existing skill prints the three diagram PASS lines.

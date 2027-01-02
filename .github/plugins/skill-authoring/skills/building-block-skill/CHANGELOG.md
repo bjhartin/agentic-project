@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.0
+- New standard 11 and procedure steps 6a (create) / 6a (modify): every building-block skill is a node in the dependency diagram `docs/building-blocks.md` with a `click` link to its block doc and dependency arrows; creating, changing dependencies of, or retiring a block updates the diagram. Requirement -> check -> eval: `verify-skill.sh` diagram checks (node, resolving click link, at least one arrow; the meta skill is exempt; `DIAGRAM_DOC` overrides the path), tested by `test_diagram_requires_node_link_and_arrow` -> eval case 13. Whether the arrows are the *right* ones is a review matter, not checkable.
+
 ## 0.12.0
 - Modify procedure step 6b (#64): PRs that change a skill carry a `skill:<skill-name>` label, so each block doc can list its PRs. Requirement -> check -> eval: no deterministic check (the label lives on GitHub, not in the repo) -> eval case 12, reviewed from the PR.
 
