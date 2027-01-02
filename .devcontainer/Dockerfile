@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04 AS slices
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae AS slices
 
 # Versions live in scripts/install-tools.sh (shared with the Copilot cloud agent's setup steps). This stage cuts it into
 # one script per tool; the final stage copies each slice into its own layer. COPY --from is cached by file content, so
@@ -6,7 +6,7 @@ FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04 AS slices
 COPY scripts/install-tools.sh /tmp/install-tools.sh
 RUN /tmp/install-tools.sh --slices /slices
 
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae
 
 COPY --from=slices /slices/jdk.sh /tmp/slices/jdk.sh
 RUN /tmp/slices/jdk.sh

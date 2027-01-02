@@ -22,9 +22,9 @@ function first_line() { active "$2" | grep -nE "$1" | head -1 | cut -d: -f1; }
 
 function test_every_tool_download_is_pinned_to_an_explicit_version() {
   assert_equals "" "$(active $TOOLS | grep -n 'latest')" "install-tools.sh must not float on 'latest'; use a <TOOL>_VERSION pin"
-  assert_equals "" "$(active $TOOLS | grep -E 'curl' | grep -E 'releases/download|releases\.hashicorp\.com|/dist/|awscli' | grep -vE '_VERSION\}')" "Every release download URL must contain a \${<TOOL>_VERSION}"
+  assert_equals "" "$(active $TOOLS | grep -E 'curl' | grep -E 'releases/download|releases\.hashicorp\.com|/dist/|awscli' | grep -vE '_VERSION[}/]')" "Every release download URL must contain a \${<TOOL>_VERSION}"
   local v missing=""
-  for v in $(active $TOOLS | grep -oE '\$\{[A-Z0-9_]+_VERSION\}' | tr -d '${}' | sort -u); do
+  for v in $(active $TOOLS | grep -oE '\$\{[A-Z0-9_]+_VERSION[}/]' | tr -d '${}/' | sort -u); do
     active $TOOLS | grep -qE "^$v=[^[:space:]\"']+" || missing="$missing $v"
   done
   assert_equals "" "$missing" "Every \${X_VERSION} used must be defined with a non-empty value at the top of install-tools.sh"
@@ -153,7 +153,7 @@ function test_dev_sh_help_exits_before_any_work() {
 # Live checks (tool-delegated): they need the container and the network, so they never run under CHECK_ROOT.
 function test_tool_versions_match_pins() {
   local v name out bad=""
-  declare -A cmd=([AWSCLI]="aws --version" [NODE]="node --version" [TERRAFORM]="terraform version" [GITLEAKS]="gitleaks version" [BASHUNIT]="bashunit --version" [YQ]="yq --version" [RENOVATE]="renovate --version")
+  declare -A cmd=([AWS_CLI]="aws --version" [NODE]="node --version" [TERRAFORM]="terraform version" [GITLEAKS]="gitleaks version" [BASHUNIT]="bashunit --version" [YQ]="yq --version" [RENOVATE]="renovate --version")
   for name in "${!cmd[@]}"; do
     v=$(grep -E "^${name}_VERSION=" $TOOLS | cut -d= -f2)
     [[ -z "$v" ]] && continue
