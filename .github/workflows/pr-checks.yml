@@ -1,12 +1,11 @@
 name: PR checks
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
+# A newer commit on the same PR supersedes the running check.
 concurrency:
   group: pr-checks-${{ github.ref }}
   cancel-in-progress: true
@@ -28,11 +27,5 @@ jobs:
           echo "/usr/lib/jvm/java-21-openjdk-amd64/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/coursier/bin" >> "$GITHUB_PATH"
 
-      - name: sbt test
-        run: sbt test
-
-      - name: bashunit
-        run: |
-          shopt -s nullglob
-          tests=(scripts/tests/*_test.sh)
-          if [ "${#tests[@]}" -gt 0 ]; then bashunit "${tests[@]}"; fi
+      - name: Tests
+        run: scripts/ci-checks.sh
