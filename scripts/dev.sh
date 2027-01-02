@@ -35,9 +35,11 @@ mode=""
 case "${1:-}" in --recreate|--refresh) mode=${1#--}; shift ;; esac
 [ $# -gt 0 ] || set -- copilot
 
-# Drops an empty AWS_PROFILE, then sources the AWS keys if present (output of the file is never shown).
-inner='wt=$1; s=$2; shift 2; export PATH="$wt/scripts/bin:$PATH"; unset AWS_PROFILE
-if [ -f "$s" ]; then set -a; . "$s"; set +a; fi
+# Drops an empty AWS_PROFILE and any inherited scripts/bin (else the main and worktree copilot wrappers call each other),
+# then sources the AWS keys if present (never shown), except for the agent itself, which must not see credentials.
+inner='wt=$1; s=$2; shift 2; unset AWS_PROFILE
+PATH=$(printf %s "$PATH" | tr ":" "\n" | grep -vE "/scripts/bin$" | paste -sd:); export PATH="$wt/scripts/bin:$PATH"
+if [ -f "$s" ] && [ "${1##*/}" != copilot ]; then set -a; . "$s"; set +a; fi
 exec "$@"'
 
 # Already inside the container: the same environment, without docker.
@@ -67,7 +69,8 @@ if ! container_running || [ -n "$mode" ]; then
   fi
   up=(--workspace-folder "$root"); [ "$mode" != recreate ] || up+=(--remove-existing-container)
   devcontainer up "${up[@]}" >/dev/null
-  n=$(git -C "$root" config user.name || true); e=$(git -C "$root" config user.email || true)
+  n=$(env -u GIT_DIR -u GIT_WORK_TREE git -C "$root" config user.name || true)
+  e=$(env -u GIT_DIR -u GIT_WORK_TREE git -C "$root" config user.email || true)
   [ -z "$n" ] || devcontainer exec --workspace-folder "$root" git config --global user.name "$n"
   [ -z "$e" ] || devcontainer exec --workspace-folder "$root" git config --global user.email "$e"
 fi

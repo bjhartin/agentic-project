@@ -44,7 +44,7 @@ if [ "$name" != building-block-skill ]; then
   id=$(grep -oE "^ *[A-Za-z0-9_]+\[\"$short\"\]" "$DIAGRAM" 2>/dev/null | head -1 | sed -E 's/^ *([A-Za-z0-9_]+)\[.*/\1/')
   [ -n "$id" ] && ok "diagram node for $short" || bad "docs/building-blocks.md needs a node labelled \"$short\" (standard 11)"
   href=$(grep -oE "^ *click ${id:-__none__} href \"[^\"]+\"" "$DIAGRAM" 2>/dev/null | head -1 | sed -E 's/.*href "([^"]+)"/\1/')
-  [ -n "$href" ] && [ -f "$(dirname "$DIAGRAM")/$href" ] && ok "diagram click link resolves to a block doc" || bad "docs/building-blocks.md needs 'click ${id:-<id>} href \"building-blocks/$short.md\"' pointing at an existing doc"
+  [ "$href" = "building-blocks/$short.md" ] && [ -f "$(dirname "$DIAGRAM")/$href" ] && ok "diagram click link resolves to a block doc" || bad "docs/building-blocks.md needs 'click ${id:-<id>} href \"building-blocks/$short.md\"' pointing at an existing doc"
   [ -n "$id" ] && grep -qE "^ *(${id} +--> +[A-Za-z0-9_]+|[A-Za-z0-9_]+ +--> +${id})\$" "$DIAGRAM" && ok "diagram has a dependency arrow for $short" || bad "docs/building-blocks.md needs at least one dependency arrow to or from \"$short\""
 fi
 

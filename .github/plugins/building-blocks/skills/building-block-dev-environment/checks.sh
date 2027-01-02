@@ -151,7 +151,7 @@ function test_dev_sh_help_exits_before_any_work() {
 # Live checks (tool-delegated): they need the container and the network, so they never run under CHECK_ROOT.
 function test_tool_versions_match_pins() {
   local v name out bad=""
-  declare -A cmd=([NODE]="node --version" [TERRAFORM]="terraform version" [GITLEAKS]="gitleaks version" [BASHUNIT]="bashunit --version" [YQ]="yq --version" [RENOVATE]="renovate --version")
+  declare -A cmd=([AWSCLI]="aws --version" [NODE]="node --version" [TERRAFORM]="terraform version" [GITLEAKS]="gitleaks version" [BASHUNIT]="bashunit --version" [YQ]="yq --version" [RENOVATE]="renovate --version")
   for name in "${!cmd[@]}"; do
     v=$(grep -E "^${name}_VERSION=" $TOOLS | cut -d= -f2)
     [[ -z "$v" ]] && continue
