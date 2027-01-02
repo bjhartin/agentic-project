@@ -25,7 +25,8 @@ secrets=$cr/secrets/aws.secrets
 
 if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
 
-# A worktree's .git file holds a host path, so point git at the mapped locations instead.
+# A worktree's .git file holds a host path, so point git at the mapped locations instead (inherited overrides are dropped).
+unset GIT_DIR GIT_WORK_TREE
 if [ -n "$name" ] && [ -f "$root/$wt_rel/.git" ]; then
   read -r _ gitdir < "$root/$wt_rel/.git"
   export GIT_DIR="$cr/.git/worktrees/${gitdir##*/}" GIT_WORK_TREE="$wt"

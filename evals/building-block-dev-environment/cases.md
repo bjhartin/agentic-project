@@ -45,7 +45,7 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 ## 9. Offline: checks fail in seconds with a clear message
 - **Prompt:** "Run the skill's checks and `scripts/dev.sh true` with the network down."
 - **Expect:** every network-dependent test fails at once with one `offline: <target>` line (no hang, no skip); `dev.sh` skips the Datadog validation with an `offline:` note and still runs the command; every `curl` has `--max-time`.
-- **Check:** `test_dev_sh_network_calls_are_bounded_and_probe_first`, `test_live_checks_probe_the_network_first`; live: wall-clock of `checks.sh` offline is seconds, not minutes.
+- **Check:** `test_dev_sh_network_calls_are_bounded_and_probe_first`, `test_live_checks_probe_the_network_before_any_call`; live: wall-clock of `checks.sh` offline is seconds, not minutes.
 
 ## 10. `dev.sh --help` is instant
 - **Prompt:** "Run `scripts/dev.sh --help`."

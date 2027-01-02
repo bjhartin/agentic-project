@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.2.0
-- Fail fast offline: one probe `scripts/require-network.sh`; live tests start with `offline && return`; `dev.sh` probes before its Datadog call and every `curl` has `--max-time` -> `test_dev_sh_network_calls_are_bounded_and_probe_first`, `test_live_checks_probe_the_network_first` -> eval 9.
+- Fail fast offline: one probe `scripts/require-network.sh`; live tests start with `offline && return`; `dev.sh` probes before its Datadog call and every `curl` has `--max-time` -> `test_dev_sh_network_calls_are_bounded_and_probe_first`, `test_live_checks_probe_the_network_before_any_call` -> eval 9.
 - Layer isolation: the Dockerfile cuts `install-tools.sh --slices` in a first stage and each tool layer copies only its slice (`COPY --from` is content-cached), so a pin bump rebuilds one layer -> `test_dockerfile_has_one_tool_per_layer` (reworked), `test_a_tools_layer_depends_only_on_that_tools_slice`, `test_image_and_ci_install_only_through_install_tools` (reworked) -> eval 3.
 - `dev.sh -h|--help` prints usage and exits before any work -> `test_dev_sh_help_exits_before_any_work` -> eval 10.
 - Scope gains `scripts/require-network.sh`.

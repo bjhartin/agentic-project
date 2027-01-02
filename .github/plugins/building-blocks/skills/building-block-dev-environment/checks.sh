@@ -128,14 +128,16 @@ function test_dev_sh_network_calls_are_bounded_and_probe_first() {
   assert_equals 1 "$([ -z "$curl" ] || { [ -n "$probe" ] && [ "$probe" -lt "$curl" ]; } && echo 1 || echo 0)" "dev.sh must call scripts/require-network.sh before any curl"
 }
 
-function test_live_checks_probe_the_network_first() {
-  local n body bad="" net='(^|[;&|(])[[:space:]]*(curl|getent|wget|git (fetch|ls-remote|clone|pull)|npm (view|install))[[:space:]]'
+function test_live_checks_probe_the_network_before_any_call() {
+  local n body bad="" guard call net='(^|[;&|(])[[:space:]]*(curl|getent|wget|git (fetch|ls-remote|clone|pull)|npm (view|install))[[:space:]]'
   for n in $(grep -oE '^function test_[A-Za-z0-9_]+' $SELF | sed 's/function //'); do
     case $n in *probe_the_network*|*network_calls*) continue ;; esac
     body=$(sed -n "/^function $n(/,/^}/p" $SELF | grep -vE '^[[:space:]]*#')
-    if echo "$body" | grep -qE "$net"; then echo "$body" | grep -q 'offline && return' || bad="$bad $n"; fi
+    call=$(echo "$body" | grep -nE "$net" | head -1 | cut -d: -f1)
+    guard=$(echo "$body" | grep -n 'offline && return' | head -1 | cut -d: -f1)
+    [ -z "$call" ] || { [ -n "$guard" ] && [ "$guard" -lt "$call" ]; } || bad="$bad $n"
   done
-  assert_equals "" "$bad" "A test that touches the network must start with 'offline && return' (one shared probe, fails at once with 'offline: <target>')"
+  assert_equals "" "$bad" "A test that touches the network must run 'offline && return' before its first network command (one shared probe, fails at once with 'offline: <target>')"
 }
 
 function test_dev_sh_help_exits_before_any_work() {

@@ -1,6 +1,6 @@
 ---
 name: building-block-dev-environment
-description: Create, modify or delete the dev environment every other block is built and tested in: the devcontainer (.devcontainer/), the launcher scripts/dev.sh and the shared tool installer scripts/install-tools.sh. Use whenever the agent is about to add, change, pin, rename or remove a tool, a Dockerfile layer, a container env var or mount, or a launcher behavior (credentials, worktrees, start-up work). Not for application code, contracts, workflows other than reading copilot-setup-steps.yml, or Terraform. Logs the run to Datadog.
+description: "Create, modify or delete the dev environment every other block is built and tested in: the devcontainer (.devcontainer/), the launcher scripts/dev.sh and the shared tool installer scripts/install-tools.sh. Use whenever the agent is about to add, change, pin, rename or remove a tool, a Dockerfile layer, a container env var or mount, or a launcher behavior (credentials, worktrees, start-up work). Not for application code, contracts, workflows other than reading copilot-setup-steps.yml, or Terraform. Logs the run to Datadog."
 ---
 
 # building-block-dev-environment
