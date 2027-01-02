@@ -82,6 +82,22 @@ function test_check_fixtures_flags_missing_and_vacuous_bad_fixtures() {
   rm -rf "$t"
 }
 
+function test_diagram_requires_node_link_and_arrow() {
+  local V=.github/plugins/skill-authoring/skills/building-block-skill/scripts/verify-skill.sh S=.github/plugins/building-blocks/skills/building-block-scala-models t out
+  t=$(mktemp -d); mkdir "$t/building-blocks"; touch "$t/building-blocks/scala-models.md"
+  printf 'flowchart LR\n  models["scala-models"]\n  contract["openapi-contract"]\n\n  contract --> models\n  click models href "building-blocks/scala-models.md"\n' > "$t/good.md"
+  out=$(DIAGRAM_DOC=$t/good.md $V $S 2>&1 | grep -E 'diagram|FAIL.*building-blocks.md'); assert_equals 0 "$(echo "$out" | grep -c '^FAIL')" "complete diagram entry passes"
+  printf 'flowchart LR\n  contract["openapi-contract"]\n' > "$t/nonode.md"
+  assert_equals 1 "$(DIAGRAM_DOC=$t/nonode.md $V $S 2>&1 | grep -c '^FAIL.*node labelled "scala-models"')" "missing node is flagged"
+  sed '/click/d' "$t/good.md" > "$t/nolink.md"
+  assert_equals 1 "$(DIAGRAM_DOC=$t/nolink.md $V $S 2>&1 | grep -c '^FAIL.*click models')" "missing click link is flagged"
+  sed 's/^  click.*/  click models href "building-blocks\/gone.md"/' "$t/good.md" > "$t/baddoc.md"
+  assert_equals 1 "$(DIAGRAM_DOC=$t/baddoc.md $V $S 2>&1 | grep -c '^FAIL.*click models')" "link to a missing doc is flagged"
+  sed '/-->/d' "$t/good.md" > "$t/noarrow.md"
+  assert_equals 1 "$(DIAGRAM_DOC=$t/noarrow.md $V $S 2>&1 | grep -c '^FAIL.*dependency arrow')" "node with no arrow is flagged"
+  rm -rf "$t"
+}
+
 function test_log_script_rejects_bad_names() {
   .github/plugins/skill-authoring/skills/building-block-skill/scripts/bb-log.sh start not-a-bb-skill x >/dev/null 2>&1
   assert_equals 2 "$?"

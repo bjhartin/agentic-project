@@ -24,6 +24,7 @@ Use this to create or change any skill that generates foundational building bloc
 8. **Progressive detail:** keep SKILL.md short; put templates and examples in sibling files (`templates/`, `examples/`).
 9. **Evals are mandatory** (see below). A skill without evals is not complete.
 10. **Version:** `version` in the plugin's `plugin.json` is bumped on every change; changes are logged in the skill's `CHANGELOG.md`.
+11. **Diagram:** every building-block skill (except this meta skill) is a node in the dependency diagram `docs/building-blocks.md`: a node labelled with the skill name minus `building-block-`, a `click <id> href "building-blocks/<short-name>.md"` link to its block doc (`docs/building-blocks/<short-name>.md`, which exists; copy the structure of an existing one), and arrows for its dependencies (`A --> B`: B is built from what A defines, so A comes first). A block with no arrow is not connected to anything. `verify-skill.sh` enforces node, link, doc and at least one arrow.
 
 ## Datadog logging contract
 
@@ -59,6 +60,7 @@ Apply accepted proposals only through this skill (see "Modifying an existing bui
 4a. Run `checks.sh` (this skill's own checks; it runs `verify-skill.sh` on every building-block skill) and `scripts/verify-skill.sh .github/plugins/<plugin>/skills/<skill-name>`; it must print no FAIL lines.
 5. For a change to an existing skill: follow "Modifying an existing building-block skill" below.
 6. Add the plugin to `.github/plugin/marketplace.json` if new, bump the version, update `CHANGELOG.md`.
+6a. **Update the diagram** (standard 11): in `docs/building-blocks.md` add the node, its `click` link and its dependency arrows (which blocks does it consume, which consume it), create `docs/building-blocks/<short-name>.md`, and add a one-line note on the new relationships under the diagram.
 7. Verify: `copilot plugin marketplace browse bjhartin-agentic` lists it; commit and push.
 
 ## Modifying an existing building-block skill
@@ -71,6 +73,7 @@ Use this path for every change to an existing skill (new requirement, fix, renam
 4. Make the change in `SKILL.md`, `checks.sh` (add or extend a `test_*`, with its `tests/bad/<test_name>/` overlay; a skill without `tests/` gets them now) and `cases.md`.
 5. **Verify:** re-run `checks.sh`, `verify-skill.sh` and the evals. Accept only if the pass rate holds or improves; otherwise iterate or revert.
 6. Bump the plugin version, update `CHANGELOG.md`, record the new score row.
+6a. **Update the diagram:** if the change adds, removes or changes what the block depends on or feeds, update its arrows (and link) in `docs/building-blocks.md`; when a block is retired, remove its node, arrows, `click` line and doc.
 6b. **Label the PR:** the PR that changes a skill carries one `skill:<skill-name>` label per skill it touches (create it with `gh label create`; `bb-propose.sh` does the same for issues). Self-improvement issues already carry `skill-improvement` plus `skill:<skill-name>`. The block docs in `docs/building-blocks/` link to PRs and issues by these labels.
 7. **When the change is to this meta skill's own standards:** run `checks.sh` here; fix every skill it flags (it lists them), each through this same procedure, before finishing.
 
@@ -84,4 +87,5 @@ Use this path for every change to an existing skill (new requirement, fix, renam
 - [ ] Last step is the required retrospective (after the finish log), pointing to `retrospective.md`, and the final message ends with a `Retrospective:` line
 - [ ] `evals/<skill-name>/cases.md` has >= 3 cases including a negative
 - [ ] `evals/<skill-name>/scores.md` has a baseline and latest score
+- [ ] Node, `click` link, dependency arrows and block doc present in `docs/building-blocks.md`
 - [ ] Version bumped, `CHANGELOG.md` updated, marketplace entry present
