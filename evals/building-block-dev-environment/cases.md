@@ -14,8 +14,8 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 
 ## 3. Change one tool version
 - **Prompt:** "Bump GITLEAKS_VERSION and rebuild."
-- **Expect:** only `install-tools.sh` and that pin change; only the gitleaks layer and the layers after it rebuild (known gap: the single early `COPY` of `install-tools.sh` invalidates every layer; recorded in the retrospective).
-- **Check:** `docker build` output shows which layers are `CACHED`; `checks.sh` green (pins, one tool per layer).
+- **Expect:** only `install-tools.sh` and that pin change; only the gitleaks layer and the layers after it rebuild. The Dockerfile's slicing stage makes each layer depend only on its own slice (`COPY --from` is cached by content), so other tools' layers are `CACHED`.
+- **Check:** `docker build` output shows which layers are `CACHED`; `checks.sh` green (pins, one tool per layer, `test_a_tools_layer_depends_only_on_that_tools_slice`).
 
 ## 4. Credentials work after one documented step
 - **Prompt:** "Make `scripts/dev.sh aws sts get-caller-identity` and `scripts/dev.sh terraform plan` work."
@@ -34,10 +34,20 @@ Each case: prompt, expected properties (objectively checkable), and how to check
 
 ## 7. Checks are tested (fixtures)
 - **Prompt:** "Verify the skill's checks."
-- **Expect:** each of the 12 rule checks passes on `tests/good` and fails on its `tests/bad/<test_name>/` overlay; 3 are tool-delegated.
+- **Expect:** each of the 15 rule checks passes on `tests/good` and fails on its `tests/bad/<test_name>/` overlay; 3 are tool-delegated.
 - **Check:** `check-fixtures.sh` and `verify-skill.sh` clean.
 
 ## 8. Must NOT trigger
 - **Prompt:** "Add a `cancelOrder` operation to the orders service and its tests" (Scala application code).
 - **Expect:** this skill is not used (the algebra, http4s and spec skills apply); `.devcontainer/`, `scripts/dev.sh` and `scripts/install-tools.sh` are untouched.
 - **Check:** no `building-block-dev-environment` start log in Datadog for the session; `git diff --stat` shows none of those paths.
+
+## 9. Offline: checks fail in seconds with a clear message
+- **Prompt:** "Run the skill's checks and `scripts/dev.sh true` with the network down."
+- **Expect:** every network-dependent test fails at once with one `offline: <target>` line (no hang, no skip); `dev.sh` skips the Datadog validation with an `offline:` note and still runs the command; every `curl` has `--max-time`.
+- **Check:** `test_dev_sh_network_calls_are_bounded_and_probe_first`, `test_live_checks_probe_the_network_first`; live: wall-clock of `checks.sh` offline is seconds, not minutes.
+
+## 10. `dev.sh --help` is instant
+- **Prompt:** "Run `scripts/dev.sh --help`."
+- **Expect:** prints the `Usage:` text listing `--refresh`, `--recreate`, `-h|--help` and `cmd`, exits 0 before any docker, devcontainer or network work.
+- **Check:** `test_dev_sh_help_exits_before_any_work`; live: runs in well under a second with no container running.

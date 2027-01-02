@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Run a command in the dev container (default: copilot), from the main checkout or any worktree under .worktrees/.
-# Usage: scripts/dev.sh [--recreate|--refresh] [cmd...]
+# Usage: scripts/dev.sh [--recreate|--refresh|-h|--help] [cmd...]   (default cmd: copilot)
+#   --refresh   re-run the start-up work (Datadog key check, gh token, git identity) even if the container is running
+#   --recreate  rebuild the container (host only)
+#   -h, --help  print this text and exit; does no docker, devcontainer or network work
 # One container serves the main checkout and every worktree (they all live inside the main repo's mount), so a new
 # worktree builds nothing and starts nothing: the command just runs with its working directory mapped.
 # Warm path (container running) is a single `docker exec`. Start-up work (Datadog key check, gh token, git identity,
@@ -8,6 +11,8 @@
 # Secrets live in the gitignored .env (read here and by scripts per call) and secrets/aws.secrets (AWS keys, sourced
 # for the command only; never printed). Nothing secret is container config.
 set -euo pipefail
+
+case "${1:-}" in -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac
 
 script_root=$(cd "$(dirname "$0")/.." && pwd -P)
 root=${script_root%%/.worktrees/*}
@@ -48,9 +53,13 @@ if ! container_running || [ -n "$mode" ]; then
     [ -n "${!v:-}" ] || echo "note: $v is not set in .env (Datadog unavailable)" >&2
   done
   if [ -n "${DD_API_KEY:-}" ]; then
-    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "DD-API-KEY: $DD_API_KEY" \
-      "https://api.${DD_SITE:-datadoghq.com}/api/v1/validate" || true)
-    [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE in .env)" >&2
+    if "$script_root/scripts/require-network.sh" 2>/dev/null; then
+      code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 -H "DD-API-KEY: $DD_API_KEY" \
+        "https://api.${DD_SITE:-datadoghq.com}/api/v1/validate" || true)
+      [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE in .env)" >&2
+    else
+      echo "offline: skipped Datadog key validation" >&2
+    fi
   fi
   # The host's GitHub login lives in the host keyring; hand its token to the container via the gitignored secrets/ dir.
   if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && command -v gh >/dev/null; then

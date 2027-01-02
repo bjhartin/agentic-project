@@ -5,6 +5,15 @@ cd "${CHECK_ROOT:-$(git rev-parse --show-toplevel)}" || exit 1 # CHECK_ROOT: fix
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then exec "$(git rev-parse --show-toplevel)/.github/plugins/skill-authoring/skills/building-block-skill/scripts/run-checks.sh" "$0" "$@"; fi
 DC=.devcontainer/devcontainer.json; DF=.devcontainer/Dockerfile; DEV=scripts/dev.sh; TOOLS=scripts/install-tools.sh
 CI=.github/workflows/copilot-setup-steps.yml
+SELF=.github/plugins/building-blocks/skills/building-block-dev-environment/checks.sh
+NET="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)/scripts/require-network.sh"
+
+# Live tests call this first: offline they cannot pass, so fail at once with one clear line instead of hanging.
+function offline() {
+  local msg; msg=$("$NET" 2>&1) && return 1
+  assert_equals "online" "$msg" "no network"
+  return 0
+}
 
 # Non-comment lines of a file (comments may mention forbidden words).
 function active() { grep -vE '^[[:space:]]*(#|//)' "$1" 2>/dev/null; }
@@ -22,14 +31,33 @@ function test_every_tool_download_is_pinned_to_an_explicit_version() {
 }
 
 function test_image_and_ci_install_only_through_install_tools() {
-  assert_equals "" "$(active $DF | grep -E '^RUN' | grep -vE '^RUN /tmp/install-tools\.sh ')" "Dockerfile RUN lines must only call /tmp/install-tools.sh <tool>"
+  assert_equals "" "$(active $DF | grep -E '^RUN' | grep -vE '^RUN (/tmp/install-tools\.sh --slices /slices|/tmp/slices/[a-z-]+\.sh)$')" "Dockerfile RUN lines must only cut slices of install-tools.sh or run one slice (/tmp/slices/<tool>.sh)"
   assert_equals "" "$(active $CI | grep -E "(apt-get|apt|npm|pip|pip3|go|cargo|brew|gem) +install")" "CI setup steps must install tools via scripts/install-tools.sh, not package managers inline"
   assert_not_equals "" "$(active $CI | grep 'install-tools.sh')" "copilot-setup-steps.yml must call scripts/install-tools.sh"
 }
 
 function test_dockerfile_has_one_tool_per_layer() {
-  assert_equals "" "$(active $DF | grep -E '^RUN /tmp/install-tools\.sh ' | grep -E 'install-tools\.sh +[^ ]+ +[^ ]+|&&')" "Each install layer is 'RUN /tmp/install-tools.sh <one tool>' (no multiple tools, no chaining)"
-  assert_not_equals "" "$(active $DF | grep -E '^RUN /tmp/install-tools\.sh ')" "Dockerfile must install tools with install-tools.sh"
+  local prev="" line t bad=""
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^RUN\ /tmp/slices/([a-z-]+)\.sh$ ]]; then
+      t=${BASH_REMATCH[1]}
+      [[ "$prev" == "COPY --from=slices /slices/$t.sh /tmp/slices/$t.sh" ]] || bad="$bad $t"
+    fi
+    prev=$line
+  done < <(active $DF)
+  assert_equals "" "$bad" "Each tool layer is 'COPY --from=slices /slices/<tool>.sh ...' immediately followed by 'RUN /tmp/slices/<tool>.sh'"
+  assert_equals "" "$(active $DF | grep -E '^RUN' | grep -E '&&')" "No chained commands in a RUN layer"
+  assert_not_equals "" "$(active $DF | grep -E '^RUN /tmp/slices/')" "Dockerfile must install tools with per-tool slices"
+}
+
+function test_a_tools_layer_depends_only_on_that_tools_slice() {
+  local final copy
+  final=$(active $DF | grep -nE '^FROM ' | tail -1 | cut -d: -f1); copy=$(active $DF | grep -nE '^COPY scripts/install-tools\.sh ' | head -1 | cut -d: -f1)
+  assert_equals 1 "$(active $DF | grep -cE '^(COPY|ADD) .*install-tools\.sh')" "The whole installer may be copied exactly once (it changes whenever any pin changes)"
+  assert_not_equals "" "$copy" "The installer copy is needed to cut slices"
+  assert_equals 1 "$([ "${copy:-999}" -lt "${final:-0}" ] && echo 1 || echo 0)" "The installer copy must be in the slicing stage, before the final FROM"
+  assert_equals "" "$(active $DF | tail -n +$((${final:-0} + 1)) | grep -E '^(COPY|ADD) ' | grep -vE '^COPY --from=slices /slices/[a-z-]+\.sh /tmp/slices/')" "The final stage may copy only slices, so a pin change rebuilds only that tool's layer"
+  assert_not_equals "" "$(active $DF | grep -E '^RUN /tmp/install-tools\.sh --slices ')" "A slicing stage must run install-tools.sh --slices"
 }
 
 function test_docker_build_context_is_minimal() {
@@ -38,7 +66,7 @@ function test_docker_build_context_is_minimal() {
     grep -qxE "$e/?\*{0,2}" .dockerignore 2>/dev/null || missing="$missing $e"
   done
   assert_equals "" "$missing" ".dockerignore must exclude these so a new worktree does not bust the image cache"
-  assert_equals "" "$(active $DF | grep -E '^(COPY|ADD) ' | grep -vE '^COPY scripts/install-tools\.sh ')" "Dockerfile may COPY only scripts/install-tools.sh"
+  assert_equals "" "$(active $DF | grep -E '^(COPY|ADD) ' | grep -vE '^COPY (scripts/install-tools\.sh|--from=slices) ')" "Dockerfile may COPY only scripts/install-tools.sh and slices"
 }
 
 function test_no_secrets_in_the_dev_environment_files() {
@@ -90,6 +118,36 @@ function test_dev_sh_loads_aws_secrets_without_printing_them() {
   assert_equals "" "$(active $DEV | grep -E 'secrets/' | grep -E '(^|[^a-z])(cat|echo|printf|tee|head|tail)( |$)|set -x|xtrace')" "dev.sh must never print or trace the contents of secrets/"
 }
 
+function test_dev_sh_network_calls_are_bounded_and_probe_first() {
+  local f
+  for f in $DEV scripts/require-network.sh; do
+    assert_equals "" "$(active $f | grep -E '(^|[ (])curl ' | grep -v -e '--max-time')" "Every curl in $f needs --max-time so offline never hangs"
+  done
+  assert_not_equals "" "$(first_line '(^|[ (])curl ' scripts/require-network.sh)" "scripts/require-network.sh is the one shared connectivity probe"
+  local probe curl; probe=$(first_line 'require-network' $DEV); curl=$(first_line '(^|[ (])curl ' $DEV)
+  assert_equals 1 "$([ -z "$curl" ] || { [ -n "$probe" ] && [ "$probe" -lt "$curl" ]; } && echo 1 || echo 0)" "dev.sh must call scripts/require-network.sh before any curl"
+}
+
+function test_live_checks_probe_the_network_first() {
+  local n body bad="" net='(^|[;&|(])[[:space:]]*(curl|getent|wget|git (fetch|ls-remote|clone|pull)|npm (view|install))[[:space:]]'
+  for n in $(grep -oE '^function test_[A-Za-z0-9_]+' $SELF | sed 's/function //'); do
+    case $n in *probe_the_network*|*network_calls*) continue ;; esac
+    body=$(sed -n "/^function $n(/,/^}/p" $SELF | grep -vE '^[[:space:]]*#')
+    if echo "$body" | grep -qE "$net"; then echo "$body" | grep -q 'offline && return' || bad="$bad $n"; fi
+  done
+  assert_equals "" "$bad" "A test that touches the network must start with 'offline && return' (one shared probe, fails at once with 'offline: <target>')"
+}
+
+function test_dev_sh_help_exits_before_any_work() {
+  local help work
+  help=$(first_line 'in -h\|--help\)' $DEV)
+  work=$(first_line 'docker|devcontainer|curl|git |gh |require-network|\. ' $DEV)
+  assert_not_equals "" "$help" "dev.sh must handle -h/--help"
+  assert_equals 1 "$([ -n "$help" ] && [ "$help" -lt "${work:-999999}" ] && echo 1 || echo 0)" "--help must be handled before any docker, devcontainer, git, curl or .env work"
+  assert_not_equals "" "$(grep -E '^# Usage:' $DEV)" "dev.sh header must have a 'Usage:' line (it is the --help text)"
+  assert_equals "" "$(for f in --refresh --recreate; do grep -q -e "$f" <(grep -E '^# ' $DEV) || echo $f; done)" "--help text must mention every flag"
+}
+
 # Live checks (tool-delegated): they need the container and the network, so they never run under CHECK_ROOT.
 function test_tool_versions_match_pins() {
   local v name out bad=""
@@ -104,9 +162,10 @@ function test_tool_versions_match_pins() {
 }
 
 function test_dns_and_registries_are_reachable() {
+  offline && return
   local h bad=""
   for h in github.com registry.npmjs.org releases.hashicorp.com; do
-    getent hosts "$h" >/dev/null 2>&1 && curl -fsSI --max-time 10 "https://$h" >/dev/null 2>&1 || bad="$bad $h"
+    curl -fsSI --max-time 5 "https://$h" >/dev/null 2>&1 || bad="$bad $h"
   done
   assert_equals "" "$bad" "DNS and HTTPS must work for the tool registries"
 }

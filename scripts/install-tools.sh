@@ -79,6 +79,29 @@ install_yq() {
 }
 
 ALL=(jdk node aws gh gitleaks npm-tools coursier terraform bashunit jq yq)
+
+# --slices <dir>: write one standalone script per tool (its pins, helpers and install function). The Dockerfile copies
+# each slice into its own layer, so a layer rebuilds only when that tool's pins or code change, never for another tool's.
+if [ "${1:-}" = --slices ]; then
+  dir=${2:?usage: install-tools.sh --slices <dir>}
+  mkdir -p "$dir"
+  for tool in "${ALL[@]}"; do
+    fn="install_${tool//-/_}"
+    {
+      echo '#!/usr/bin/env bash'
+      echo 'set -euo pipefail'
+      for v in $(declare -f "$fn" | grep -oE '[A-Z0-9_]+_VERSION' | sort -u); do declare -p "$v"; done
+      echo 'SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"'
+      echo 'BIN=/usr/local/bin; TMP="$(mktemp -d)"; trap '"'"'rm -rf "$TMP"'"'"' EXIT'
+      declare -f "$fn"
+      ! declare -f "$fn" | grep -q apt_install || declare -f apt_install
+      echo "$fn"
+    } > "$dir/$tool.sh"
+    chmod +x "$dir/$tool.sh"
+  done
+  exit 0
+fi
+
 [ "$#" -gt 0 ] || set -- "${ALL[@]}"
 
 for tool in "$@"; do
