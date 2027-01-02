@@ -16,10 +16,11 @@ Workbench for self-improving, measured Copilot skills; Scala 3 + cats-effect + s
 Host docker is rootless, so the container runs as root (files stay owned by you on the host).
 
 ```bash
-devcontainer up --workspace-folder .
-GH_TOKEN=$(gh auth token) devcontainer exec --workspace-folder . copilot   # Copilot inside the container
-devcontainer exec --workspace-folder . sbt test
+scripts/dev.sh                  # Copilot inside the container
+scripts/dev.sh sbt test         # any command; works the same from the main checkout and from any .worktrees/* dir
 ```
+
+One container serves the main checkout and all worktrees, so a new worktree needs no build and no setup. AWS: put keys in the gitignored `secrets/aws.secrets` (`AWS_ACCESS_KEY_ID=...` lines); `scripts/dev.sh aws ...` and `scripts/dev.sh terraform ...` load it for that command.
 
 ## API contracts
 

@@ -1,52 +1,68 @@
 #!/usr/bin/env bash
-# Start the devcontainer (creating it if needed) and run a command in it.
-# Usage: scripts/dev.sh [--recreate] [cmd...]   (default: copilot)
-# Nothing secret is container config. Secrets live in the gitignored .env, which is read each time a tool starts:
-# scripts and this launcher read it per call, and the `copilot` wrapper (scripts/bin) reads it at every Copilot start.
-# Changing .env therefore needs at most a Copilot restart, never a container restart. The container is only
-# (re)created when .devcontainer/ changes: use --recreate (stops anything running in it).
+# Run a command in the dev container (default: copilot), from the main checkout or any worktree under .worktrees/.
+# Usage: scripts/dev.sh [--recreate|--refresh] [cmd...]
+# One container serves the main checkout and every worktree (they all live inside the main repo's mount), so a new
+# worktree builds nothing and starts nothing: the command just runs with its working directory mapped.
+# Warm path (container running) is a single `docker exec`. Start-up work (Datadog key check, gh token, git identity,
+# `devcontainer up`) runs only when the container is not running, or with --refresh; --recreate (host only) rebuilds it.
+# Secrets live in the gitignored .env (read here and by scripts per call) and secrets/aws.secrets (AWS keys, sourced
+# for the command only; never printed). Nothing secret is container config.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 
-if [ -f .env ]; then
-  set -a; . ./.env; set +a
+script_root=$(cd "$(dirname "$0")/.." && pwd -P)
+root=${script_root%%/.worktrees/*}
+cr=/workspaces/$(basename "$root")
+rel=${PWD#"$root"}; [ "$rel" != "$PWD" ] || rel=""
+wt_rel=""; name=""
+case "$rel" in /.worktrees/*) name=${rel#/.worktrees/}; name=${name%%/*}; wt_rel=/.worktrees/$name ;; esac
+workdir=$cr$rel; wt=$cr$wt_rel
+secrets=$cr/secrets/aws.secrets
+
+if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
+
+# A worktree's .git file holds a host path, so point git at the mapped locations instead.
+if [ -n "$name" ] && [ -f "$root/$wt_rel/.git" ]; then
+  read -r _ gitdir < "$root/$wt_rel/.git"
+  export GIT_DIR="$cr/.git/worktrees/${gitdir##*/}" GIT_WORK_TREE="$wt"
 fi
 
-# Already inside the container: .env is loaded above, just run the command.
+mode=""
+case "${1:-}" in --recreate|--refresh) mode=${1#--}; shift ;; esac
+[ $# -gt 0 ] || set -- copilot
+
+# Drops an empty AWS_PROFILE, then sources the AWS keys if present (output of the file is never shown).
+inner='wt=$1; s=$2; shift 2; export PATH="$wt/scripts/bin:$PATH"; unset AWS_PROFILE
+if [ -f "$s" ]; then set -a; . "$s"; set +a; fi
+exec "$@"'
+
+# Already inside the container: the same environment, without docker.
 if [ -f /.dockerenv ]; then
-  if [ "${1:-}" = --recreate ]; then
-    echo "--recreate must be run on the host (outside the container); the container can't recreate itself." >&2
-    exit 1
+  [ "$mode" != recreate ] || { echo "--recreate must be run on the host; the container can't recreate itself." >&2; exit 1; }
+  exec bash -c "$inner" _ "$wt" "$secrets" "$@"
+fi
+
+container_running() { [ -n "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" ]; }
+
+if ! container_running || [ -n "$mode" ]; then
+  for v in DD_API_KEY DD_APP_KEY; do
+    [ -n "${!v:-}" ] || echo "note: $v is not set in .env (Datadog unavailable)" >&2
+  done
+  if [ -n "${DD_API_KEY:-}" ]; then
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H "DD-API-KEY: $DD_API_KEY" \
+      "https://api.${DD_SITE:-datadoghq.com}/api/v1/validate" || true)
+    [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE in .env)" >&2
   fi
-  exec "${@:-copilot}"
+  # The host's GitHub login lives in the host keyring; hand its token to the container via the gitignored secrets/ dir.
+  if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && command -v gh >/dev/null; then
+    mkdir -p "$root/secrets" && (umask 077; gh auth token > "$root/secrets/gh_token" 2>/dev/null) || rm -f "$root/secrets/gh_token"
+  fi
+  up=(--workspace-folder "$root"); [ "$mode" != recreate ] || up+=(--remove-existing-container)
+  devcontainer up "${up[@]}" >/dev/null
+  n=$(git -C "$root" config user.name || true); e=$(git -C "$root" config user.email || true)
+  [ -z "$n" ] || devcontainer exec --workspace-folder "$root" git config --global user.name "$n"
+  [ -z "$e" ] || devcontainer exec --workspace-folder "$root" git config --global user.email "$e"
 fi
 
-recreate=()
-if [ "${1:-}" = --recreate ]; then recreate=(--remove-existing-container); shift; fi
-mkdir -p "$HOME/.aws"
-
-if [ -n "${AWS_PROFILE:-}" ]; then
-  echo "AWS profile '$AWS_PROFILE': if calls fail, run 'aws sso login --profile $AWS_PROFILE' (in the container)." >&2
-fi
-for v in DD_API_KEY DD_APP_KEY; do
-  [ -n "${!v:-}" ] || echo "note: $v is not set in .env (Datadog unavailable)" >&2
-done
-if [ -n "${DD_API_KEY:-}" ]; then
-  code=$(curl -s -o /dev/null -w '%{http_code}' -H "DD-API-KEY: $DD_API_KEY" \
-    "https://api.${DD_SITE:-datadoghq.com}/api/v1/validate" || true)
-  [ "$code" = 200 ] || echo "warning: Datadog API key validation returned HTTP $code (check DD_API_KEY/DD_SITE in .env)" >&2
-fi
-
-# The host's GitHub login lives in the host keyring, so hand its token to the container via the gitignored secrets/ dir
-# (inside the workspace mount, read by the copilot wrapper at start). Skipped if .env already sets a token.
-if [ -z "${GH_TOKEN:-}${COPILOT_GITHUB_TOKEN:-}" ] && command -v gh >/dev/null; then
-  mkdir -p secrets && (umask 077; gh auth token > secrets/gh_token 2>/dev/null) || rm -f secrets/gh_token
-fi
-
-devcontainer up --workspace-folder . "${recreate[@]}" >/dev/null
-# Git identity is the container's global git config (read by git on every command, so changing it needs no restart).
-# Set from the host's effective identity here; re-run this script to change it.
-n=$(git config user.name || true); e=$(git config user.email || true)
-[ -z "$n" ] || devcontainer exec --workspace-folder . git config --global user.name "$n"
-[ -z "$e" ] || devcontainer exec --workspace-folder . git config --global user.email "$e"
-exec devcontainer exec --workspace-folder . "${@:-copilot}"
+tty=(); [ -t 0 ] && [ -t 1 ] && tty=(-t)
+exec docker exec -i "${tty[@]}" -w "$workdir" -e GIT_DIR -e GIT_WORK_TREE \
+  "$(docker ps -q --filter "label=devcontainer.local_folder=$root")" bash -c "$inner" _ "$wt" "$secrets" "$@"

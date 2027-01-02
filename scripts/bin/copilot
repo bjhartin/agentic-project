@@ -4,6 +4,7 @@
 # (not the container) is enough to pick up a changed key.
 set -euo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+root=${root%%/.worktrees/*} # .env and secrets/ live only in the main checkout, shared by its worktrees
 if [ -f "$root/.env" ]; then set -a; . "$root/.env"; set +a; fi
 
 # Host login token (written by scripts/dev.sh from `gh auth token`) so Copilot needs no in-container login.

@@ -16,4 +16,5 @@ ENV PATH="${PATH}:/root/.local/share/coursier/bin"
 
 RUN /tmp/install-tools.sh terraform
 RUN /tmp/install-tools.sh bashunit
-RUN /tmp/install-tools.sh jq yq
+RUN /tmp/install-tools.sh jq
+RUN /tmp/install-tools.sh yq

@@ -5,15 +5,11 @@
     "dockerfile": "Dockerfile"
   },
   "containerEnv": {
-    "AWS_PROFILE": "${localEnv:AWS_PROFILE}",
     "AWS_REGION": "${localEnv:AWS_REGION:us-east-1}"
   },
   "remoteEnv": {
     "PATH": "${containerWorkspaceFolder}/scripts/bin:${containerEnv:PATH}"
   },
-  "mounts": [
-    "source=${localEnv:HOME}/.aws,target=/root/.aws,type=bind,readonly"
-  ],
   "postCreateCommand": "git config --global --add safe.directory \"$PWD\" && git config core.hooksPath .githooks",
   "customizations": {
     "vscode": {

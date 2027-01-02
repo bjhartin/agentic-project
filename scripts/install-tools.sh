@@ -10,6 +10,8 @@ GITLEAKS_VERSION=8.21.2
 TERRAFORM_VERSION=1.10.5
 BASHUNIT_VERSION=0.53.0
 YQ_VERSION=4.44.3
+AWSCLI_VERSION=2.43.3
+COURSIER_VERSION=2.1.24
 
 SUDO=""
 [ "$(id -u)" -eq 0 ] || SUDO="sudo"
@@ -31,7 +33,7 @@ install_node() {
 }
 
 install_aws() {
-  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o "$TMP/aws.zip"
+  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m)-${AWSCLI_VERSION}.zip" -o "$TMP/aws.zip"
   unzip -q "$TMP/aws.zip" -d "$TMP"
   $SUDO "$TMP/aws/install" --update
 }
@@ -53,7 +55,7 @@ install_npm_tools() { $SUDO npm install -g @github/copilot @redocly/cli "renovat
 
 # Installs to $HOME/.local/share/coursier/bin; callers put that on PATH.
 install_coursier() {
-  curl -fsSL "https://github.com/coursier/coursier/releases/latest/download/cs-x86_64-pc-linux.gz" \
+  curl -fsSL "https://github.com/coursier/coursier/releases/download/v${COURSIER_VERSION}/cs-x86_64-pc-linux.gz" \
     | gzip -d > "$TMP/cs"
   chmod +x "$TMP/cs"
   "$TMP/cs" setup --yes --apps sbt,scalafmt,metals

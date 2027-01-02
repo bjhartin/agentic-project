@@ -1,7 +1,7 @@
 # Secrets
 
 - Nothing secret is committed. `.env*` (except `.env.example`) is gitignored; `gitleaks` runs in `.githooks/pre-commit` and should be added to CI.
-- **AWS**: use SSO (`aws sso login --profile $AWS_PROFILE`); host `~/.aws` is mounted read-only. No long-lived keys.
+- **AWS**: keys go in the gitignored `secrets/aws.secrets` (plain `KEY=value` lines, e.g. `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`). `scripts/dev.sh aws ...` sources it for that command only (never printed) and drops an empty `AWS_PROFILE`. Nothing is mounted from the host `~/.aws`. Use least-privilege keys; never commit them.
 - **Datadog**: `DD_API_KEY`/`DD_APP_KEY` come from the host environment (e.g. exported from a secret manager) into the container via `remoteEnv`.
 - **GitHub**: `gh auth` on host; `GH_TOKEN` forwarded if set.
 - Production: AWS Secrets Manager / SSM Parameter Store, fetched at runtime in `IO`.
@@ -13,4 +13,4 @@ It loads an optional gitignored `.env` (copy `.env.example`), adds `GH_TOKEN` fr
 sets everything as container env. The store is pluggable: anything that can populate the host
 environment works (sops-nix/agenix via the nixos session, `op run`, `pass`). Until a store is chosen, use `.env`.
 
-AWS SSO: `~/.aws` is mounted read-only, so log in on the host (or in the container with a writable mount) before use.
+AWS: see the AWS bullet above; there is no SSO login flow and no `~/.aws` mount.
